@@ -16,6 +16,12 @@ subprocess.run([
     "bash", "-c", '. "$1"; verify_finasu_susfs_inputs "$2/kernel" "$3" "$4" "$5"',
     "finasu-test", str(helper), str(repo), str(susfs), ref, commit,
 ], check=True)
+path_hide = (repo / "kernel/feature/path_hide.c").read_text()
+assert re.search(
+    r"static bool susfs_is_fuse_dirent_sus_path\(struct super_block \*sb, u64 ino\)"
+    r"\s*\{\s*\(void\)sb;\s*\(void\)ino;\s*return false;\s*\}",
+    path_hide,
+)
 bad_pin = subprocess.run([
     "bash", "-c", '. "$1"; verify_finasu_susfs_inputs "$2/kernel" "$3" "$4" "$5"',
     "finasu-test", str(helper), str(repo), str(susfs), ref, "0" * 40,

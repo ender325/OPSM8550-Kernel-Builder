@@ -51,6 +51,48 @@ if missing:
     sys.exit('::error::FinaSU lacks SUSFS commands: ' + ', '.join(missing))
 print('[+] FinaSU SUSFS options and command dispatch match the pinned patch set.')
 PY
+  patch_finasu_susfs_fuse_dirent_compat "$source_dir" "$susfs_dir"
+}
+
+patch_finasu_susfs_fuse_dirent_compat() {
+  local source_dir="$1"
+  local susfs_dir="$2"
+  local path_hide="${source_dir}/feature/path_hide.c"
+
+  python3 - "$path_hide" "$susfs_dir/kernel_patches/fs" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path_hide, susfs_fs = map(Path, sys.argv[1:])
+symbol = "susfs_is_fuse_dirent_sus_path"
+if any(re.search(
+        rf"(?m)^[ \t]*(?:static[ \t]+)?bool[ \t]+{symbol}[ \t]*\([^;]*?\)\s*\{{",
+        source.read_text() if source.is_file() else "",
+        re.S,
+) for source in susfs_fs.glob("*.c")):
+    raise SystemExit(0)
+
+text = path_hide.read_text()
+declaration = f"extern bool {symbol}(struct super_block *sb, u64 ino);\n"
+if declaration not in text:
+    if f"static bool {symbol}(" in text:
+        raise SystemExit(0)
+    sys.exit("::error::Unexpected FinaSU path_hide.c SUSFS FUSE helper declaration.")
+
+fallback = (
+    f"static bool {symbol}(struct super_block *sb, u64 ino)\n"
+    "{\n"
+    "\t(void)sb;\n"
+    "\t(void)ino;\n"
+    "\treturn false;\n"
+    "}\n"
+)
+if text.count(declaration) != 1:
+    sys.exit("::error::Unexpected number of FinaSU SUSFS FUSE helper declarations.")
+path_hide.write_text(text.replace(declaration, fallback, 1))
+print("[+] Added a local FinaSU SUSFS FUSE dirent fallback.")
+PY
 }
 
 install_finasu_nomount() {
