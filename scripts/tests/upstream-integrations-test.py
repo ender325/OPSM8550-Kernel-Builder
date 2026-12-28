@@ -10,7 +10,7 @@ import tempfile
 
 scripts = Path(__file__).resolve().parents[1]
 profiles = [
-    ("SM8550 | OnePlus 11 / 12R | LineageOS (recommended)", "lineage-23.2", "LineageOS",
+    ("SM8550 | OnePlus 11 | LineageOS (recommended)", "lineage-23.2", "LineageOS",
      "android_kernel_oneplus_sm8550-modules.git"),
     ("SM8550 | OnePlus 11 | OnePlus official", "oneplus/sm8550_b_16.0.0_oneplus_11", "OnePlusOSS",
      "android_kernel_modules_and_devicetree_oneplus_sm8550.git"),

@@ -35,12 +35,6 @@ setup_kernelsu_repo() {
   # Some vendor trees bundle KernelSU one level deeper. Replace its build
   # entries along with the source directory when installing an explicit preset.
   if [[ -f "$driver_dir/kernelsu/kernel/Kconfig" ]]; then
-    if [[ "${PROFILE_ID:-}" == sm8450-oneplus10t-lineage ]] && \
-       grep -Fq 'ksu_handle_stat(int *dfd, const char __user **filename_user' fs/stat.c; then
-      local bundled_patch
-      bundled_patch="${_KSU_SETUP_LIB_DIR}/../patches/ovaltine-replace-bundled-ksu.patch"
-      git apply "$bundled_patch" || return 1
-    fi
     sed -i -E "\|^[[:space:]]*source[[:space:]]+\"$driver_dir/kernelsu/kernel/Kconfig\"[[:space:]]*$|d" "$driver_dir/Kconfig"
     sed -i -E '\|^[[:space:]]*obj-\$\(CONFIG_KSU\)[[:space:]]*\+=[[:space:]]*kernelsu/kernel/?[[:space:]]*$|d' "$driver_dir/Makefile"
   fi

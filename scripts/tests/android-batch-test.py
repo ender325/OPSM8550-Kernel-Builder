@@ -210,7 +210,7 @@ fi
 printf '{"status":"%s","merge_base_commit":{"sha":"%s"}}' "$ANCESTRY" "$ANCESTOR"
 """)
     curl.chmod(0o755)
-    generic = dict(unified_base, INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 / 12R | crDroid",
+    generic = dict(unified_base, INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 | crDroid",
                    INPUT_ROOT_SOLUTION="No root changes", INPUT_KERNEL_BRANCH="17.0",
                    INPUT_SOURCE_COMMITS="3"*40 + " " + "2"*40, ANCESTRY="ahead", ANCESTOR="3"*40,
                    INPUT_CLANG_CHOICE="clang-r563880c (Android 16 / LineageOS 23.2+ era)")
@@ -247,13 +247,9 @@ printf '{"status":"%s","merge_base_commit":{"sha":"%s"}}' "$ANCESTRY" "$ANCESTOR
         for field in ("kernel", "modules"):
             assert re.fullmatch("[0-9a-f]{40}", entry[field])
         assert device in profile["device_codenames"].split() and profile["kernel_source"] == "crdroidandroid"
-        if device != profile["device_codenames"]:
-            assert device in profile["device_names_by_codename"][device].split()
 
     for release, devices in (
         ("crDroid-13.1-20261130-salami", "salami OP591BL1 OP594DL1"),
-        ("crDroid-13.2-20261214-aston", "aston OP5D35L1"),
-        ("crDroid-12.14-20261119-benz", "benz OP5D3FL1 CPH2613"),
         ("crDroid-12.12-20260915-waffle", "waffle OP5929L1 OP595DL1"),
     ):
         entry = catalog[release]

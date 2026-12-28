@@ -149,16 +149,15 @@ printf '%s\n' \
   'device.name7=' \
   'supported.versions=' > "$ANYKERNEL_FIXTURE"
 chmod 755 "$ANYKERNEL_FIXTURE"
-configure_anykernel_properties "$ANYKERNEL_FIXTURE" "Test Kernel" "salami OP591BL1 OP594DL1 aston OP5D35L1 astonc OP5CF9L1" "16"
+configure_anykernel_properties "$ANYKERNEL_FIXTURE" "Test Kernel" "salami OP591BL1 OP594DL1 waffle OP5929L1 OP595DL1" "16"
 assert_eq "755" "$(stat -c '%a' "$ANYKERNEL_FIXTURE")" "AnyKernel script permissions"
 grep -q '^kernel.string=Test Kernel$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel string"
 grep -q '^do.devicecheck=1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel device check"
 grep -q '^device.name1=salami$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel salami mapping"
 grep -q '^device.name2=OP591BL1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel stock ID mapping"
-grep -q '^device.name4=aston$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel aston mapping"
-grep -q '^device.name5=OP5D35L1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel 12R stock ID mapping"
-grep -q '^device.name6=astonc$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel Ace 3 codename mapping"
-grep -q '^device.name7=OP5CF9L1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel Ace 3 stock ID mapping"
+grep -q '^device.name4=waffle$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel waffle mapping"
+grep -q '^device.name5=OP5929L1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel OnePlus 12 stock ID mapping"
+grep -q '^device.name6=OP595DL1$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel OnePlus 12 second ID mapping"
 grep -q '^supported.versions=16$' "$ANYKERNEL_FIXTURE" || fail "AnyKernel Android mapping"
 
 git -C "$ANYKERNEL_CACHE_FIXTURE_DIR" init -q
@@ -273,8 +272,8 @@ for busybox_source in sukisu magisk; do
     SOC=sm8550 \
     PROFILE_ID=test-profile \
     TARGET_NAME='Test target' \
-    DEVICE_CODENAMES='salami aston' \
-    DEVICE_NAMES='salami aston' \
+    DEVICE_CODENAMES='salami waffle' \
+    DEVICE_NAMES='salami waffle' \
     SUPPORTED_ANDROID_VERSIONS=16 \
     SOURCE_NAME=test \
     KERNEL_BRANCH=16.0 \

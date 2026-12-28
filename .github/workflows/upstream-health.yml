@@ -68,29 +68,7 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - profile: SM7550 | OnePlus Nord CE4 | development
-            integrations: |
-              KernelSU-Next + SUSFS + NoMount (experimental)
-              BakaSU + SUSFS + NoMount (experimental)
-              SukiSU Nova + SUSFS + NoMount + KPM (experimental)
-              SukiSU Ultra + SUSFS + ZeroMount + KPM (experimental)
-              FinaSU + SUSFS + NoMount (experimental)
-              FinaSU (experimental)
-          - profile: SM7550 | OnePlus Nord CE4 | crDroid (recommended for crDroid)
-            integrations: |
-              KernelSU-Next + SUSFS + NoMount (experimental)
-              BakaSU + SUSFS + NoMount (experimental)
-              SukiSU Nova + SUSFS + NoMount + KPM (experimental)
-              SukiSU Ultra + SUSFS + ZeroMount + KPM (experimental)
-          - profile: SM8450 | OnePlus 10T / Ace Pro | LineageOS community
-            integrations: |
-              KernelSU-Next + SUSFS + NoMount (experimental)
-              BakaSU + SUSFS + NoMount (experimental)
-              SukiSU Nova + SUSFS + NoMount + KPM (experimental)
-              SukiSU Ultra + SUSFS + ZeroMount + KPM (experimental)
-              FinaSU + SUSFS + NoMount (experimental)
-              FinaSU (experimental)
-          - profile: SM8550 | OnePlus 11 / 12R | LineageOS (recommended)
+          - profile: SM8550 | OnePlus 11 | LineageOS (recommended)
             integrations: |
               KernelSU-Next + SUSFS + NoMount (experimental)
               BakaSU + SUSFS + NoMount (experimental)
@@ -99,7 +77,7 @@ jobs:
               FinaSU (experimental)
               KernelSU-Next + SUSFS + ZeroMount (experimental)
               BakaSU + SUSFS + ZeroMount (experimental)
-          - profile: SM8550 | OnePlus 11 / 12R | crDroid
+          - profile: SM8550 | OnePlus 11 | crDroid
             integrations: |
               KernelSU-Next + SUSFS + NoMount (experimental)
               BakaSU + SUSFS + NoMount (experimental)
@@ -117,25 +95,13 @@ jobs:
               SukiSU Ultra + SUSFS + ZeroMount + KPM (experimental)
               FinaSU + SUSFS + NoMount (experimental)
               FinaSU (experimental)
-          - profile: SM8450 | OnePlus 10 Pro | OnePlus official
-            integrations: |
-              No root changes
           - profile: SM8550 | OnePlus 11 | OnePlus official
-            integrations: |
-              No root changes
-          - profile: SM8550 | OnePlus 12R | OnePlus official
             integrations: |
               No root changes
           - profile: SM8650 | OnePlus 12 | OnePlus official
             integrations: |
               No root changes
           - profile: SM8550 | OnePlus 11 | LunarisOS
-            integrations: |
-              No root changes
-          - profile: SM8550 | OnePlus 12R | Lunaris-AOSP
-            integrations: |
-              No root changes
-          - profile: SM8550 | OnePlus 12R | development
             integrations: |
               No root changes
           - profile: SM8650 | OnePlus 12 | Resurrected Remix

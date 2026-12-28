@@ -119,7 +119,7 @@ settings to use it. ksud detects the built-in key API and does not load another
 
 KPM and ZeroMount are not included in the FinaSU presets. Upstream health
 includes combined SUSFS/NoMount driver object smoke builds on representative
-SM7550, SM8450, SM8550 crDroid, and SM8650 sources. Full kernel compilation and
+SM8550 crDroid and SM8650 sources. Full kernel compilation and
 device boot still need validation before these presets can be considered stable.
 
 ## SukiSU (Nova / Ultra) and KPM

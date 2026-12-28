@@ -57,11 +57,10 @@ objects. Coverage:
 
 - KernelSU-Next + SUSFS + NoMount, SukiSU Nova + SUSFS + NoMount + KPM
   (including the crDroid OnePlus 12 / Android 6.1 vendor include drift), and
-  BakaSU + SUSFS + NoMount are validated on representative SM7550 (including
-  both CE4 source families), SM8450, SM8550 (including crDroid), and SM8650
+  BakaSU + SUSFS + NoMount are validated on representative SM8550 (including crDroid) and SM8650
   sources.
 - Additional baseline validation runs for the LunarisOS OnePlus 11,
-  Lunaris-AOSP OnePlus 12R, crDroid OnePlus 12 and Resurrected Remix OnePlus 12
+  crDroid OnePlus 12 and Resurrected Remix OnePlus 12
   sources.
 - The SukiSU Ultra ZeroMount preset is validated across the representative
   5.10, 5.15, and 6.1 source families; the KernelSU-Next and BakaSU ZeroMount

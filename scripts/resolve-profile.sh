@@ -104,8 +104,7 @@ else
   DEFAULT_KERNEL_REPO="https://github.com/${KERNEL_SOURCE}/android_kernel_oneplus_${UPSTREAM_SOC}.git"
   DEFAULT_MODULES_REPO="https://github.com/${KERNEL_SOURCE}/android_kernel_oneplus_${UPSTREAM_SOC}-modules.git"
   KERNEL_CLONE_DIR="${SOC}"
-  # Vendor kernel symlinks point to the upstream repository stem, which can
-  # intentionally differ from the marketed SoC (Nord CE4: sm7550 -> sm8550).
+  # Vendor kernel symlinks point to the upstream repository stem.
   MODULES_CLONE_DIR="${UPSTREAM_SOC}-modules"
 fi
 KERNEL_REPO="${KERNEL_REPO_OVERRIDE:-$DEFAULT_KERNEL_REPO}"
@@ -143,12 +142,6 @@ if [[ -n "$REQUIRED_KERNEL_BRANCH" && "$KERNEL_BRANCH" != "$REQUIRED_KERNEL_BRAN
   echo "::error::Profile '$INPUT_BUILD_PROFILE' requires '$REQUIRED_KERNEL_BRANCH' for both source trees."
   exit 1
 fi
-if [[ "$KERNEL_SOURCE" == OnePlusOSS && "$KERNEL_BRANCH" == oneplus/sm8550_b_16.0.0_oneplus_12r &&
-      "$PROFILE_ID" != sm8550-oneplus12r-official ]]; then
-  echo '::error::Select the OnePlus 12R official profile for the OnePlus 12R branch.'
-  exit 1
-fi
-
 MODULES_BRANCH="${MODULES_BRANCH_OVERRIDE:-$KERNEL_BRANCH}"
 infer_android_versions "$KERNEL_BRANCH"
 
@@ -282,21 +275,13 @@ case "$KERNEL_SOURCE" in
     [[ "$KERNEL_BRANCH" =~ ^oneplus[/_] ]] \
       || echo "::warning::OnePlus official source usually uses oneplus/* branches; selected '$KERNEL_BRANCH'."
     ;;
-  LineageOS|lineage-ovaltine-dev)
+  LineageOS)
     [[ "$KERNEL_BRANCH" =~ ^lineage- ]] \
       || echo "::warning::Lineage-style source usually uses lineage-* branches; selected '$KERNEL_BRANCH'."
     ;;
   LunarisOS)
     [[ "$KERNEL_BRANCH" =~ ^lineage- ]] \
       || echo "::warning::LunarisOS OnePlus 11 source usually uses a lineage-* kernel branch; selected '$KERNEL_BRANCH'."
-    ;;
-  OnePlus12R-development)
-    [[ "$KERNEL_BRANCH" == lineage-* || "$KERNEL_BRANCH" == sixteen* ]] \
-      || echo "::warning::Unexpected OnePlus 12R development branch: '$KERNEL_BRANCH'."
-    ;;
-  OnePlus-Nord-CE4-development)
-    [[ "$KERNEL_BRANCH" == lineage-* || "$KERNEL_BRANCH" == sixteen* || "$KERNEL_BRANCH" == seventeen* ]] \
-      || echo "::warning::Unexpected OnePlus Nord CE4 development branch: '$KERNEL_BRANCH'."
     ;;
   crdroidandroid)
     echo "Note: crDroid branch naming may differ from LineageOS."

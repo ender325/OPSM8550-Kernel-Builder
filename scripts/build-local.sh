@@ -23,7 +23,7 @@ if [[ "$mode" != plan && "$(uname -sm)" != "Linux x86_64" ]]; then
   echo "Full and validation builds need x86-64 Linux. Use --plan to check inputs." >&2
   exit 2
 fi
-export INPUT_BUILD_PROFILE="${INPUT_BUILD_PROFILE:-SM8550 | OnePlus 11 / 12R | LineageOS (recommended)}"
+export INPUT_BUILD_PROFILE="${INPUT_BUILD_PROFILE:-SM8650 | OnePlus 12 | crDroid}"
 export INPUT_KERNEL_BRANCH="${INPUT_KERNEL_BRANCH:-Auto (recommended)}"
 export INPUT_CLANG_CHOICE="${INPUT_CLANG_CHOICE:-Recommended (auto-select based on branch)}"
 export INPUT_ROOT_SOLUTION="${INPUT_ROOT_SOLUTION:-No root changes}"

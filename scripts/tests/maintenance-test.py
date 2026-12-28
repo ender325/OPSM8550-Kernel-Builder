@@ -92,7 +92,7 @@ fi
     (local / "prepare-build-inputs.sh").write_text('mkdir "$SOC"\n')
     (local / "compile-kernel.sh").write_text('test "$KERNEL_COMMIT" = "$EXPECTED_SHA" && test "$BUILD_MODE" = "Patch/config validation only"\n')
     git("branch", "17.0", new)
-    env.update(LOCAL_BUILD_ROOT=str(root / "jobs"), INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 / 12R | crDroid",
+    env.update(LOCAL_BUILD_ROOT=str(root / "jobs"), INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 | crDroid",
                INPUT_KERNEL_BRANCH="17.0", GIT_CONFIG_COUNT="2", EXPECTED_SHA=new)
     for i, suffix in enumerate(("", "-modules")):
         env[f"GIT_CONFIG_KEY_{i}"] = f"url.{repo.as_uri()}.insteadOf"

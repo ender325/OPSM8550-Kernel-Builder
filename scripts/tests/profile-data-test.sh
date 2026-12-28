@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 profiles=()
 mapfile -t profiles < <(list_build_profiles)
-assert_eq "15" "${#profiles[@]}" "profile count"
+assert_eq "8" "${#profiles[@]}" "profile count"
 
 WORKFLOW_FILE="${SCRIPT_DIR}/../../.github/workflows/build.yml"
 ADVANCED_WORKFLOW="${SCRIPT_DIR}/../../.github/workflows/build-advanced.yml"
@@ -186,10 +186,10 @@ awk '
 ' "$UPSTREAM_HEALTH_WORKFLOW" \
   || fail "upstream health must exercise KPM on the crDroid OnePlus 12 source"
 
-expected_socs=(sm7550 sm7550 sm8450 sm8450 sm8550 sm8550 sm8550 sm8550 sm8550 sm8550 sm8550 sm8650 sm8650 sm8650 sm8650)
-expected_upstream_socs=(sm8550 sm8550 sm8450 sm8450 sm8550 sm8550 sm8550 sm8550 sm8550 sm8550 sm8550 sm8650 sm8650 sm8650 sm8650)
-expected_codenames=(benz benz negroni ovaltine salami salami "salami aston astonc" "salami aston astonc" aston "aston astonc" aston waffle waffle waffle waffle)
-expected_devices=("benz OP5D3FL1 CPH2613" "benz OP5D3FL1 CPH2613" "negroni OP516EL1 OP516FL1" "ovaltine OP5551L1 OP5552L1" "salami OP591BL1 OP594DL1" "salami OP591BL1 OP594DL1" "salami OP591BL1 OP594DL1 aston OP5D35L1 astonc OP5CF9L1" "salami OP591BL1 OP594DL1 aston OP5D35L1 astonc OP5CF9L1" "aston OP5D35L1" "aston OP5D35L1 astonc OP5CF9L1" "aston OP5D35L1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1")
+expected_socs=(sm8550 sm8550 sm8550 sm8550 sm8650 sm8650 sm8650 sm8650)
+expected_upstream_socs=(sm8550 sm8550 sm8550 sm8550 sm8650 sm8650 sm8650 sm8650)
+expected_codenames=(salami salami salami salami waffle waffle waffle waffle)
+expected_devices=("salami OP591BL1 OP594DL1" "salami OP591BL1 OP594DL1" "salami OP591BL1 OP594DL1" "salami OP591BL1 OP594DL1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1" "waffle OP5929L1 OP595DL1")
 
 for i in "${!profiles[@]}"; do
   resolve_build_profile "${profiles[$i]}"
@@ -201,20 +201,13 @@ for i in "${!profiles[@]}"; do
     || fail "${profiles[$i]} did not resolve all required metadata"
 done
 
-resolve_build_profile "SM7550 | OnePlus Nord CE4 | development"
-assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_BENZ_DTB=y" "$KERNEL_MAKE_FLAGS" "Nord CE4 development make flags"
-resolve_build_profile "SM7550 | OnePlus Nord CE4 | crDroid (recommended for crDroid)"
-assert_eq "crdroidandroid" "$KERNEL_SOURCE" "Nord CE4 crDroid kernel source"
-assert_eq "sm8550" "$UPSTREAM_SOC" "Nord CE4 crDroid upstream repository SoC"
-assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_BENZ_DTB=y" "$KERNEL_MAKE_FLAGS" "Nord CE4 crDroid make flags"
-
 resolve_build_profile "SM8650 | OnePlus 12 | LineageOS (recommended)"
 assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_WAFFLE_DTB=y" "$KERNEL_MAKE_FLAGS" "OnePlus 12 LineageOS make flags"
 resolve_build_profile "SM8650 | OnePlus 12 | crDroid"
 assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_WAFFLE_DTB=y" "$KERNEL_MAKE_FLAGS" "OnePlus 12 crDroid make flags"
-resolve_build_profile "SM8550 | OnePlus 11 / 12R | crDroid"
-assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_SALAMI_DTB=y CONFIG_ASTON_DTB=y" \
-  "$KERNEL_MAKE_FLAGS" "OnePlus 11 / 12R crDroid make flags"
+resolve_build_profile "SM8550 | OnePlus 11 | crDroid"
+assert_eq "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_SALAMI_DTB=y" \
+  "$KERNEL_MAKE_FLAGS" "OnePlus 11 crDroid make flags"
 grep -Fq 'device_kernel_make_flags: ($kernel_make_flags | split(" ") | map(select(length > 0)))' "$ANYKERNEL_PACKAGE_SCRIPT" \
   || fail "build provenance does not record device kernel make flags"
 grep -Fq "out/Module.symvers" "$WORKFLOW_FILE" \
@@ -231,31 +224,6 @@ assert_eq "https://github.com/osm1019/kernel_oneplus_sm8550.git" "$KERNEL_REPO_O
 assert_eq "https://github.com/osm1019/android_kernel_oneplus_sm8550-modules.git" "$MODULES_REPO_OVERRIDE" "LunarisOS modules repository"
 assert_eq "los" "$MODULES_BRANCH_OVERRIDE" "LunarisOS modules branch"
 assert_eq "lunarisos" "$SOURCE_SLUG" "LunarisOS source slug"
-
-resolve_build_profile "SM8550 | OnePlus 12R | Lunaris-AOSP"
-assert_eq "gaurav-paul9" "$KERNEL_SOURCE" "Lunaris-AOSP source owner"
-assert_eq "lunaris-16.2" "$REQUIRED_KERNEL_BRANCH" "Lunaris-AOSP required branch"
-assert_eq "" "$MODULES_BRANCH_OVERRIDE" "Lunaris-AOSP modules follow the kernel branch"
-assert_eq "" "$KERNEL_MAKE_FLAGS" "Lunaris-AOSP uses standard SM8550 fragments"
-resolve_clang_version "Recommended (auto-select based on branch)" "$REQUIRED_KERNEL_BRANCH"
-assert_eq "clang-r563880c" "$CLANG_VERSION" "Lunaris-AOSP compiler"
-infer_android_versions "$REQUIRED_KERNEL_BRANCH"
-assert_eq "16" "$SUPPORTED_ANDROID_VERSIONS" "Lunaris-AOSP Android version"
-grep -Fxq '          - lunaris-16.2' <<< "$kernel_branch_input" \
-  || fail "workflow must offer the Lunaris-AOSP branch"
-if lunaris_wrong_branch_output="$(
-  INPUT_BUILD_PROFILE='SM8550 | OnePlus 12R | Lunaris-AOSP' \
-    INPUT_BRANCH_MODE=manual INPUT_KERNEL_BRANCH=seventeen \
-    INPUT_ROOT_SOLUTION='No root changes' \
-    INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
-    INPUT_BUILD_MODE='Patch/config validation only' \
-    GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null \
-    bash "$RESOLVER_SCRIPT" 2>&1
-)"; then
-  fail "Lunaris-AOSP must reject branches for other ROMs"
-fi
-grep -Fq "requires 'lunaris-16.2' for both source trees" <<< "$lunaris_wrong_branch_output" \
-  || fail "Lunaris-AOSP rejected an unsupported branch for the wrong reason"
 
 resolve_root_solution "BakaSU + SUSFS"
 assert_eq "BakaSU-with-susfs" "$KSU_TYPE" "root mapping"
@@ -393,9 +361,7 @@ resolve_susfs_settings sm8550 lineage-20.0
 assert_eq "gki-android13-5.15" "$SUSFS_REF" "Android 13 susfs"
 resolve_susfs_settings sm8550 lineage-23.2
 assert_eq "gki-android14-5.15" "$SUSFS_REF" "Android 16 susfs"
-resolve_susfs_settings sm7550 lineage-23.0
-assert_eq "gki-android14-5.15" "$SUSFS_REF" "Nord CE4 susfs"
-for crdroid_soc in sm7550 sm8550 sm8650; do
+for crdroid_soc in sm8550 sm8650; do
   resolve_susfs_settings "$crdroid_soc" 17.0
   if [[ "$crdroid_soc" == sm8650 ]]; then
     assert_eq "gki-android14-6.1" "$SUSFS_REF" "crDroid 13 OnePlus 12 GKI base"
@@ -460,7 +426,7 @@ trap 'rm -rf "$RESOLVER_FIXTURE_DIR"' EXIT
     : > "$BRANCH_FIXTURE/env"
     branch=lineage-24.0
     [[ "$BRANCH_FAILURE" != kernel ]] || branch=seventeen
-    if INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 / 12R | LineageOS (recommended)" \
+    if INPUT_BUILD_PROFILE="SM8550 | OnePlus 11 | LineageOS (recommended)" \
       INPUT_BRANCH_MODE="I want to select the branch myself" \
       INPUT_KERNEL_BRANCH="$branch" \
       INPUT_CLANG_CHOICE="Recommended (auto-select based on branch)" \
@@ -525,7 +491,7 @@ RESOLVER_REAL_GIT="$(command -v git)"
 for mode in "Full build (artifact only)" "Full build and publish release" "Patch/config validation only"; do
   status=0
   PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-    INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | LineageOS (recommended)' \
+    INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | LineageOS (recommended)' \
     INPUT_BRANCH_MODE=manual INPUT_KERNEL_BRANCH=lineage-240 \
     INPUT_ROOT_SOLUTION='No root changes' INPUT_BUILD_MODE="$mode" \
     INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
@@ -538,34 +504,6 @@ for mode in "Full build (artifact only)" "Full build and publish release" "Patch
     assert_eq 1 "$status" "block unversioned package"
   fi
 done
-
-official_12r_branch=oneplus/sm8550_b_16.0.0_oneplus_12r
-: > "$RESOLVER_FIXTURE_DIR/env"
-PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-  INPUT_BUILD_PROFILE='SM8550 | OnePlus 12R | OnePlus official' \
-  INPUT_BRANCH_MODE='Use the recommended branch automatically' \
-  INPUT_ROOT_SOLUTION='No root changes' INPUT_BUILD_MODE='Patch/config validation only' \
-  INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
-  GITHUB_ENV="$RESOLVER_FIXTURE_DIR/env" GITHUB_OUTPUT="$RESOLVER_FIXTURE_DIR/output" \
-  GITHUB_STEP_SUMMARY="$RESOLVER_FIXTURE_DIR/summary" bash "$RESOLVER_SCRIPT"
-for expected_field in PROFILE_ID=sm8550-oneplus12r-official 'DEVICE_NAMES=aston OP5D35L1' \
-    SOURCE_LAYOUT=oneplus-official SUPPORTED_ANDROID_VERSIONS=16 CLANG_VERSION=clang-r563880c \
-    KERNEL_REPO=https://github.com/OnePlusOSS/android_kernel_oneplus_sm8550.git \
-    MODULES_REPO=https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8550.git \
-    "KERNEL_BRANCH=$official_12r_branch" "MODULES_BRANCH=$official_12r_branch"; do
-  grep -Fxq "$expected_field" "$RESOLVER_FIXTURE_DIR/env" \
-    || fail "OnePlus 12R official resolver missing $expected_field"
-done
-if INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | OnePlus official' \
-  INPUT_BRANCH_MODE=manual INPUT_KERNEL_BRANCH="$official_12r_branch" \
-  INPUT_ROOT_SOLUTION='No root changes' INPUT_BUILD_MODE='Patch/config validation only' \
-  INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
-  GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null \
-    bash "$RESOLVER_SCRIPT" > "$RESOLVER_FIXTURE_DIR/log" 2>&1; then
-  fail 'OnePlus 11 official profile accepted the 12R branch'
-fi
-grep -Fq 'Select the OnePlus 12R official profile' "$RESOLVER_FIXTURE_DIR/log" \
-  || fail 'OnePlus 12R branch rejection did not identify the correct profile'
 
 # The RR repositories default to Lineage branches, so Auto must use the manifest.
 grep -Fxq 'rr-17.0' < <(dispatch_choices "$WORKFLOW_FILE" kernel_branch) \
@@ -596,7 +534,7 @@ grep -Fxq 'rr-17.0' < <(dispatch_choices "$WORKFLOW_FILE" kernel_branch) \
 : > "$RESOLVER_FIXTURE_DIR/env"
 PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" \
 RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | LineageOS (recommended)' \
+INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | LineageOS (recommended)' \
 INPUT_BRANCH_MODE=manual \
 INPUT_KERNEL_BRANCH=lineage-23.0 \
 INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
@@ -616,9 +554,8 @@ done
 
 for finasu_choice in 'FinaSU + SUSFS (experimental)' 'FinaSU + NoMount (experimental)' \
   'FinaSU + SUSFS + NoMount (experimental)'; do
-  for finasu_soc in sm8450 sm8550 sm8650; do
-    finasu_profile='SM8550 | OnePlus 11 / 12R | LineageOS (recommended)'
-    [[ "$finasu_soc" != sm8450 ]] || finasu_profile='SM8450 | OnePlus 10T / Ace Pro | LineageOS community'
+  for finasu_soc in sm8550 sm8650; do
+    finasu_profile='SM8550 | OnePlus 11 | LineageOS (recommended)'
     [[ "$finasu_soc" != sm8650 ]] || finasu_profile='SM8650 | OnePlus 12 | LineageOS (recommended)'
     : > "$RESOLVER_FIXTURE_DIR/env"
     PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" \
@@ -653,7 +590,7 @@ for mount_variant in NoMount ZeroMount; do
   fi
   : > "$RESOLVER_FIXTURE_DIR/env"
   PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | LineageOS (recommended)' \
+  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | LineageOS (recommended)' \
   INPUT_BRANCH_MODE=manual INPUT_KERNEL_BRANCH=lineage-23.0 \
   INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
   INPUT_ROOT_SOLUTION="KernelSU-Next + SUSFS + $mount_variant (experimental)" \
@@ -670,8 +607,7 @@ for mount_variant in NoMount ZeroMount; do
 done
 
 for crdroid_profile in \
-  "SM7550 | OnePlus Nord CE4 | crDroid (recommended for crDroid)" \
-  "SM8550 | OnePlus 11 / 12R | crDroid" \
+  "SM8550 | OnePlus 11 | crDroid" \
   "SM8650 | OnePlus 12 | crDroid"; do
   resolve_build_profile "$crdroid_profile"
   for resolver_case in automatic-17 manual-17 manual-16 batch-16 batch-17; do
@@ -764,15 +700,15 @@ for pin_case in valid missing-modules wrong-branch; do
 done
 
 for invalid_batch_case in unsupported-profile unexpanded-mode unexpanded-unified-branch invalid-flag; do
-  invalid_profile='SM8550 | OnePlus 11 / 12R | LineageOS (recommended)'
+  invalid_profile='SM8550 | OnePlus 11 | LineageOS (recommended)'
   invalid_mode=manual
   invalid_branch=16.0
   invalid_flag=1
   if [[ "$invalid_batch_case" == unexpanded-mode ]]; then
-    invalid_profile='SM8550 | OnePlus 11 / 12R | crDroid'
+    invalid_profile='SM8550 | OnePlus 11 | crDroid'
     invalid_mode='Build Android 16 + 17 (crDroid batch)'
   elif [[ "$invalid_batch_case" == unexpanded-unified-branch ]]; then
-    invalid_profile='SM8550 | OnePlus 11 / 12R | crDroid'
+    invalid_profile='SM8550 | OnePlus 11 | crDroid'
     invalid_mode=''
     invalid_branch='Android 16 + 17 (crDroid batch)'
     invalid_flag=0
@@ -795,7 +731,7 @@ done
 # Verify unified INPUT_KERNEL_BRANCH + INPUT_ROOT_ADDONS work directly in resolve-profile.sh.
 : > "$RESOLVER_FIXTURE_DIR/env"
 PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | crDroid' \
+  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | crDroid' \
   INPUT_KERNEL_BRANCH='Auto (recommended)' \
   INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
   INPUT_ROOT_SOLUTION='SukiSU + KPM (experimental)' \
@@ -823,7 +759,7 @@ for suki_preset in \
   : > "$RESOLVER_FIXTURE_DIR/env"
   PATH="$RESOLVER_FIXTURE_DIR/bin:$PATH" \
   RESOLVER_REAL_GIT="$RESOLVER_REAL_GIT" \
-  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | crDroid' \
+  INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 | crDroid' \
   INPUT_BRANCH_MODE='Use the recommended branch automatically' \
   INPUT_CLANG_CHOICE='Recommended (auto-select based on branch)' \
   INPUT_ROOT_SOLUTION="$suki_preset" \
@@ -868,13 +804,12 @@ done
   }
   export -f git
   bakasu_profiles=(
-    "SM8450 | OnePlus 10T / Ace Pro | LineageOS community"
-    "SM8550 | OnePlus 11 / 12R | LineageOS (recommended)"
-    "SM8550 | OnePlus 11 / 12R | LineageOS (recommended)"
+    "SM8550 | OnePlus 11 | LineageOS (recommended)"
+    "SM8550 | OnePlus 11 | LineageOS (recommended)"
     "SM8650 | OnePlus 12 | LineageOS (recommended)"
   )
-  bakasu_branches=(lineage-20 lineage-20 lineage-23.0 lineage-23.0)
-  bakasu_susfs_refs=(gki-android13-5.10 gki-android13-5.15 gki-android14-5.15 gki-android14-6.1)
+  bakasu_branches=(lineage-20 lineage-23.0 lineage-23.0)
+  bakasu_susfs_refs=(gki-android13-5.15 gki-android14-5.15 gki-android14-6.1)
   for target in "${!bakasu_profiles[@]}"; do
     for root_name in BakaSU ReSukiSU; do
       for suffix in "" " + SUSFS" " + SUSFS + NoMount (experimental)" " + SUSFS + ZeroMount (experimental)"; do

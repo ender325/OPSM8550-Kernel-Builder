@@ -22,13 +22,6 @@ resolve_rom_release() {
     return 1
   fi
 
-  # Limit the shared OnePlus 11 / 12R installer to the selected ROM's device.
-  if [[ "$DEVICE_CODENAMES" != "$device" ]]; then
-    DEVICE_NAMES="$(jq -er --arg profile "$PROFILE_ID" --arg device "$device" '
-      .profiles[] | select(.profile_id == $profile) | .device_names_by_codename[$device] // error("Missing device IDs")
-    ' "$PROFILES_JSON")" || return 1
-    DEVICE_CODENAMES="$device"
-  fi
   ROM_RELEASE="$release"
   read -r KERNEL_COMMIT MODULES_COMMIT <<< "$pair"
 }

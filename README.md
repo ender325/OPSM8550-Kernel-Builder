@@ -1,23 +1,16 @@
 # OnePlus Snapdragon Kernel Builder
 
-[![Validate build pipeline](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder/actions/workflows/validate.yml/badge.svg)](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder/actions/workflows/validate.yml)
-[![Check upstream health](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder/actions/workflows/upstream-health.yml/badge.svg)](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder/actions/workflows/upstream-health.yml)
-[![Latest release](https://img.shields.io/github/v/release/AzusaMyo/OPSM8550-Kernel-Builder?include_prereleases&sort=date)](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder/releases)
-[![License](https://img.shields.io/github/license/AzusaMyo/OPSM8550-Kernel-Builder)](LICENSE)
+[![License](https://img.shields.io/github/license/ender325/OPSM8550-Kernel-Builder)](LICENSE)
 
-**English** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
+GitHub Actions pipeline that builds GKI kernels for the OnePlus 11 (SM8550,
+Snapdragon 8 Gen 2) and OnePlus 12 (SM8650, Snapdragon 8 Gen 3), with optional
+root integrations (KernelSU-Next, BakaSU, SukiSU, FinaSU and more) and SUSFS /
+NoMount / ZeroMount add-ons. Kernel sources are resolved from upstream
+repositories at build time and pinned to exact commits; each build produces a
+device-checked AnyKernel3 ZIP, a raw `Image`, a provenance manifest and
+checksums.
 
-GitHub Actions pipeline that builds GKI kernels for selected OnePlus phones on
-Snapdragon 7 Gen 3 (SM7550), 8 Gen 1 (SM8450), 8 Gen 2 (SM8550) and 8 Gen 3
-(SM8650), with optional root integrations (KernelSU-Next, BakaSU, SukiSU,
-FinaSU and more) and SUSFS / NoMount / ZeroMount add-ons. Kernel sources are
-resolved from upstream repositories at build time and pinned to exact commits;
-each build produces a device-checked AnyKernel3 ZIP, a raw `Image`, a
-provenance manifest and checksums.
-
-> [!NOTE]
-> The repository name says SM8550 for historical reasons. The builder now
-> covers four SoCs and 15 device/source profiles.
+Based on [AzusaMyo/OPSM8550-Kernel-Builder](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder).
 
 > [!WARNING]
 > Flashing a custom kernel can leave your phone unable to boot. A successful
@@ -42,7 +35,7 @@ provenance manifest and checksums.
 
 ## Quick start
 
-1. **Fork** this repository and enable workflows in your fork's **Actions** tab.
+1. Enable workflows in the **Actions** tab (fork the repository first if it is not yours).
 2. Open **Actions → Build OnePlus Kernel → Run workflow** (`build.yml`).
 3. Choose six settings:
 
@@ -62,8 +55,8 @@ provenance manifest and checksums.
    `adb sideload <kernel-package>.zip` on your computer.
 6. Enjoy it!
 
-**Example:** OnePlus 11 or 12R on crDroid 12 (Android 16) →
-`SM8550 | OnePlus 11 / 12R | crDroid` + `16.0`. For crDroid 13 (Android 17), use `17.0`.
+**Example:** OnePlus 12 on crDroid 12 (Android 16) →
+`SM8650 | OnePlus 12 | crDroid` + `16.0`. For crDroid 13 (Android 17), use `17.0`.
 
 The main workflow selects the recommended Clang automatically and keeps strict
 GKI module checks. Use the [Advanced workflow](#advanced-workflow) only for
@@ -101,17 +94,10 @@ ROM you have installed.
 
 | Device | Your ROM | Workflow profile |
 | --- | --- | --- |
-| OnePlus Nord CE4 | crDroid | `SM7550 \| OnePlus Nord CE4 \| crDroid (recommended for crDroid)` |
-| | Other / development builds | `SM7550 \| OnePlus Nord CE4 \| development` |
-| OnePlus 10 Pro | OxygenOS | `SM8450 \| OnePlus 10 Pro \| OnePlus official` |
-| OnePlus 10T / Ace Pro | LineageOS | `SM8450 \| OnePlus 10T / Ace Pro \| LineageOS community` |
 | OnePlus 11 | OxygenOS | `SM8550 \| OnePlus 11 \| OnePlus official` |
 | | LunarisOS | `SM8550 \| OnePlus 11 \| LunarisOS` |
-| OnePlus 11 / 12R / Ace 3 | LineageOS | `SM8550 \| OnePlus 11 / 12R \| LineageOS (recommended)` |
-| | crDroid | `SM8550 \| OnePlus 11 / 12R \| crDroid` |
-| OnePlus 12R | OxygenOS | `SM8550 \| OnePlus 12R \| OnePlus official` |
-| | Lunaris-AOSP | `SM8550 \| OnePlus 12R \| Lunaris-AOSP` |
-| OnePlus 12R / Ace 3 | Development builds | `SM8550 \| OnePlus 12R \| development` |
+| | LineageOS | `SM8550 \| OnePlus 11 \| LineageOS (recommended)` |
+| | crDroid | `SM8550 \| OnePlus 11 \| crDroid` |
 | OnePlus 12 | OxygenOS | `SM8650 \| OnePlus 12 \| OnePlus official` |
 | | LineageOS | `SM8650 \| OnePlus 12 \| LineageOS (recommended)` |
 | | crDroid | `SM8650 \| OnePlus 12 \| crDroid` |
@@ -191,7 +177,7 @@ build, verification and packaging pipeline, plus:
 | --- | --- |
 | Legacy branches | Older Android 12–15 branches not shown in the main workflow. |
 | Clang override | Pick a specific AOSP Clang. A mismatch with the recommendation emits a warning. Keep **Recommended** otherwise. |
-| `source_commits` | Select one explicit branch. Enter a [listed crDroid release ID](scripts/config/rom-releases.json) such as `crDroid-12.14-20261120-salami`, or two full lowercase SHAs separated by a space (kernel first) for any profile. Leave blank for branch tips. [Matching a ROM](docs/devices.md#reproducing-a-source-pair) |
+| `source_commits` | Select one explicit branch. Enter a [listed crDroid release ID](scripts/config/rom-releases.json) such as `crDroid-12.13-20261029-waffle`, or two full lowercase SHAs separated by a space (kernel first) for any profile. Leave blank for branch tips. [Matching a ROM](docs/devices.md#reproducing-a-source-pair) |
 | `op12_a16_source_commits` | Legacy pin input for OnePlus 12 crDroid `16.0`. Fill in only one of the two commit inputs. |
 | `share_sources` | Fetch each branch once for multi-root batches. Compare job times before using it routinely. |
 | ROM GKI module compatibility | OnePlus 12 crDroid only. Experimental workaround for the `rfkill.ko` / Wi-Fi issue; weakens module protection. |
@@ -207,7 +193,7 @@ coreutils, from the repository root:
 
 ```bash
 bash scripts/build-local.sh --list                     # list profiles
-export INPUT_BUILD_PROFILE='SM8550 | OnePlus 11 / 12R | crDroid'
+export INPUT_BUILD_PROFILE='SM8650 | OnePlus 12 | crDroid'
 export INPUT_KERNEL_BRANCH='16.0'
 bash scripts/build-local.sh --plan                     # resolve inputs and upstream commits
 bash scripts/build-local.sh --validate --install-deps  # patch/config validation
@@ -328,7 +314,7 @@ conflicts with a new plan, rebuild the entire matrix.
 This project only automates building. The kernels, drivers and tools come from
 their upstream projects, including OnePlus kernel sources,
 [LineageOS](https://lineageos.org/), [crDroid](https://crdroid.net/),
-LunarisOS / Lunaris-AOSP maintainers,
+LunarisOS and Resurrected Remix maintainers,
 [KernelSU](https://github.com/tiann/KernelSU),
 [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next),
 [BakaSU](https://github.com/Baka-SU/BakaSU),

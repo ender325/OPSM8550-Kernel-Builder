@@ -150,7 +150,7 @@ checks, clean temporary-stage packaging (preserving a clean `AnyKernel3` cache
 and skipping fetches on cache hits), and provenance manifests.
 FinaSU coverage checks the exact reviewed release pin, checkout routing, required
 driver/manager config, and exclusion of the existing SUSFS patch pipeline.
-Its upstream-health entries compile the driver on 5.10, 5.15, and 6.1 profiles.
+Its upstream-health entries compile the driver on 5.15 and 6.1 profiles.
 `tests/finasu-manager-test.sh` runs the real pinned FinaSU Kbuild and certificate
 matcher against its public release certificate (unchanged from v1.2.1 to
 v2.2.1). It reproduces rejection
@@ -210,7 +210,7 @@ against property/cmdline/bootconfig fixtures and rejects invalid or absent slots
 The scheduled upstream-health workflow resolves
 every profile and runs a matrix covering KernelSU-Next + SUSFS + NoMount, the combined
 SukiSU Nova + SUSFS + NoMount + KPM preset, and BakaSU + SUSFS + NoMount on
-representative SM7550, SM8450, SM8550 (including crDroid), and SM8650 sources,
+representative SM8550 (including crDroid) and SM8650 sources,
 including targeted
 integration object compilation and a LunarisOS OnePlus 11 baseline smoke test.
 `tests/upstream-integrations-test.py` checks that shallow sources are fetched
