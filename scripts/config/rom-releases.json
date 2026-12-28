@@ -76,6 +76,13 @@
     "modules": "278e26271015598f27934b1f2e5a586828d07993",
     "manifest_sha256": "2b8a2eb448fd1113f06ea1b2b1990e4aef91d5656ace8bffa8d67a49db5e83ba"
   },
+  "crDroid-12.14-20261120-waffle": {
+    "profile": "sm8650-oneplus12-crdroid",
+    "branch": "16.0",
+    "kernel": "6c0d07d008217df4afde27a351f711343e975b85",
+    "modules": "584e4b0858183996841a20effbf42316486f934a",
+    "manifest_sha256": "45a7b6c3003b76b2ce8e9fd3f5663cbcdb77760ea3c43be36be4171d35238b11"
+  },
   "crDroid-12.13-20261029-waffle": {
     "profile": "sm8650-oneplus12-crdroid",
     "branch": "16.0",
