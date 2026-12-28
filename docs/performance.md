@@ -88,8 +88,6 @@ All are optional.
 
 ## Source sharing
 
-Advanced also provides a per-run `share_sources` checkbox.
-
 - Source sharing adds one preparation job per shared branch. Each publishes
   Git object packs as a one-day artifact for the current attempt.
 - Each build imports the packs into fresh repositories and checks out the

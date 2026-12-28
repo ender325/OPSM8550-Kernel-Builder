@@ -2,16 +2,15 @@
 
 [← Back to README](../README.md)
 
-Both workflows offer **Stock** (default), **A - Daily**, **B - Gaming**,
-**C - Battery** and **D - Balanced**. For the extra **Performance** preset or
-individual overrides, open **Build OnePlus Kernel (Advanced / Debug)**.
-Measure the results on your device before choosing a daily build.
+These presets are only available in local builds. The GitHub workflows always
+build with **Stock** settings. Measure the results on your device before
+choosing a daily build.
 
 ## Pick a starting point
 
-To test **MGLRU alone** in Advanced / Debug, leave `performance_profile` on `Stock`,
-choose `mglru = Enable` and leave every other option on `Preset`. Use the
-same source commits, compiler, ROM, and root selection for your control build.
+To test **MGLRU alone**, leave `INPUT_PERFORMANCE_PROFILE` on `Stock` and set
+`INPUT_MGLRU=Enable`. Use the same source commits, compiler, ROM, and root
+selection for your control build.
 
 | performance_profile | MGLRU default | Lazy RCU default | Clang LTO | Manual top-app minimum | Manual swappiness |
 | --- | --- | --- | --- | ---: | ---: |
@@ -22,7 +21,7 @@ same source commits, compiler, ROM, and root selection for your control build.
 | D - Balanced | On | On | Upstream | 3% | 100 |
 | Performance | On | Off | Full | 15% | 80 |
 
-Each individual dropdown overrides just one setting. **Preset** inherits
+Each individual setting overrides just one setting. **Preset** inherits
 the row above. **Stock** leaves that setting to the upstream kernel or ROM.
 An explicit value wins over the preset. You can combine settings with any
 root selection, including `No root changes`. The manual columns only apply
@@ -40,15 +39,15 @@ kernel configurations, especially when the upstream defaults match the row.
 | `optimization` | Supply `KCFLAGS=-O2` or `KCFLAGS=-O3` to Kbuild. O3 can increase code size or regress some workloads. |
 | `tcp_bbr` | Build in TCP BBR and FQ and request BBR as the default TCP congestion control. The ROM may change it after boot. |
 
-Start with `Patch/config validation only`. The builder merges tuning after
+The builder merges tuning after
 the vendor fragments, checks the resulting Kconfig settings after
 `olddefconfig` and rechecks them before packaging. If the branch cannot
-satisfy a required option, select `Stock` for that field. A validation job
+satisfy a required option, select `Stock` for that field. A successful build
 does not prove that a complete kernel will boot or load the ROM's modules.
-Keep a restorable boot image and test a full artifact before publishing.
+Keep a restorable boot image and test a full artifact before daily use.
 
 The ZIP and Image names include a tuning label and a short digest for custom
-builds. The Actions summary and `build-info.json` show the resolved settings.
+builds. `build-info.json` shows the resolved settings.
 Use the diagnostics artifact's `out/.config` to check the actual build. ROM
 startup scripts and boot arguments can override kernel defaults. For example,
 [SM8550 LineageOS 23.2](https://github.com/LineageOS/android_kernel_oneplus_sm8550/blob/lineage-23.2/kernel/rcu/Kconfig)

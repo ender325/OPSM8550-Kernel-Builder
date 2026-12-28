@@ -37,7 +37,7 @@ Based on [AzusaMyo/OPSM8550-Kernel-Builder](https://github.com/AzusaMyo/OPSM8550
 
 1. Enable workflows in the **Actions** tab (fork the repository first if it is not yours).
 2. Open **Actions → Build OnePlus Kernel → Run workflow** (`build.yml`).
-3. Choose six settings:
+3. Choose five settings:
 
 | Setting | What to choose |
 | --- | --- |
@@ -46,7 +46,6 @@ Based on [AzusaMyo/OPSM8550-Kernel-Builder](https://github.com/AzusaMyo/OPSM8550
 | **Root solution** | `No root changes` keeps the source as-is (some community sources already bundle a root). Otherwise pick an engine or the three-root batch. |
 | **Root add-ons** | `None`, or SUSFS / NoMount / ZeroMount for compatible engines. Invalid combinations fail during planning. |
 | **Build mode** | For a first try or after an upstream update, run `Patch/config validation only`. Then use `Full build (artifact only)` to get a ZIP. |
-| **Performance profile** | *Experimental.* Keep `Stock` (default) for your first build. Later you can try [A - Daily, B - Gaming, C - Battery or D - Balanced](docs/tuning.md). |
 
 4. When the run finishes, download the `kernel-package-*` artifact from the run
    page (kept for 14 days) and go through [Before flashing](#before-flashing).
@@ -60,31 +59,8 @@ Based on [AzusaMyo/OPSM8550-Kernel-Builder](https://github.com/AzusaMyo/OPSM8550
 
 The main workflow selects the recommended Clang automatically and keeps strict
 GKI module checks. Use the [Advanced workflow](#advanced-workflow) only for
-legacy branches, compiler overrides, pinned source commits or the extra
-performance options below.
-
-### Optional: experimental performance tuning
-
-Once a `Stock` build boots and works on your phone, open
-**Build OnePlus Kernel (Advanced / Debug)** (`build-advanced.yml`) to fine-tune
-it. Besides the A–D presets, it offers:
-
-| Option | What it does |
-| --- | --- |
-| `Performance` preset | MGLRU on, lazy RCU off, Full Clang LTO, plus manual 15% top-app minimum and swappiness 80. |
-| Build-time overrides | `mglru`, `rcu_lazy`, `debug_checks`, `lto` (Full / Thin), `optimization` (O2 / O3) and `tcp_bbr`. Each one is compiled into the kernel. |
-| Manual runtime settings | `cpu_uclamp`, `swappiness`, `zram` and `io_scheduler`. Stored in an optional `performance.sh` inside the ZIP. The installer **never** runs it; you apply it yourself with root. |
-
-Each override defaults to `Preset` (follow the chosen preset). Pick `Stock` to
-keep upstream behaviour for that setting, or an explicit value to override it.
-
-> [!TIP]
-> Change one setting at a time and run `Patch/config validation only` first.
-> Compare against a `Stock` build of the same branch, root and source commits,
-> and measure on your device before using it daily. LTO and O3 are the most
-> likely to break a build or regress some workloads. See
-> [docs/tuning.md](docs/tuning.md) for every option and how to verify it on the
-> phone.
+legacy branches, compiler overrides, pinned source commits or ROM GKI
+module compatibility.
 
 ## Choose a build profile
 
@@ -178,10 +154,7 @@ build, verification and packaging pipeline, plus:
 | Legacy branches | Older Android 12–15 branches not shown in the main workflow. |
 | Clang override | Pick a specific AOSP Clang. A mismatch with the recommendation emits a warning. Keep **Recommended** otherwise. |
 | `source_commits` | Select one explicit branch. Enter a [listed crDroid release ID](scripts/config/rom-releases.json) such as `crDroid-12.13-20261029-waffle`, or two full lowercase SHAs separated by a space (kernel first) for any profile. Leave blank for branch tips. [Matching a ROM](docs/devices.md#reproducing-a-source-pair) |
-| `op12_a16_source_commits` | Legacy pin input for OnePlus 12 crDroid `16.0`. Fill in only one of the two commit inputs. |
-| `share_sources` | Fetch each branch once for multi-root batches. Compare job times before using it routinely. |
 | ROM GKI module compatibility | OnePlus 12 crDroid only. Experimental workaround for the `rfkill.ko` / Wi-Fi issue; weakens module protection. |
-| **Performance profile** | Advanced also offers the `Performance` preset and [10 individual overrides](docs/tuning.md). |
 
 See [docs/devices.md](docs/devices.md) for branch rules, source pinning and the
 GKI compatibility mode.

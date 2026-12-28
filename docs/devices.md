@@ -200,13 +200,6 @@ kernel first. The planner checks each manual commit against its branch
 tip or verifies ancestry with the GitHub compare API. An inaccessible
 comparison or unrelated commit fails planning.
 
-The older `op12_a16_source_commits` option remains available for historical
-OnePlus 12 crDroid 16.0 revisions. Fill in only one of the two inputs. With
-`op12_a16_source_commits`, choose the OnePlus 12 crDroid profile and branch
-`16.0`, then enter the ROM's full kernel commit and full modules commit
-(kernel first). Each checkout uses its pinned commit and both commits are
-recorded in `build-info.json`. An empty input follows the current branch heads.
-
 These checks cannot establish compatibility with installed ROM modules.
 
 ## OnePlus 12 crDroid: ROM GKI module compatibility
