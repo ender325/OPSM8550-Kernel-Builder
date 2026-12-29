@@ -1,5 +1,5 @@
 {
-  "FinaSU v2.2.2": "SELinux hiding is safer to turn on and off, plus several module fixes",
+  "FinaSU v2.2.3": "faster NoMount rule loading, and an optional safe mode after two failed boots",
   "NoMount v2.4.1": "better hiding of replaced files, faster file lookups and several fixes",
   "Lazy RCU on": "the CPU wakes up less often when idle, which may help standby battery life"
 }
