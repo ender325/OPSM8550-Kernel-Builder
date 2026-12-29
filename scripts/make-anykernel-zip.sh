@@ -233,6 +233,7 @@ jq -n \
   --arg susfs_ref "$SUSFS_REF" \
   --arg susfs_commit "$SUSFS_COMMIT" \
   --arg susfs_version "$SUSFS_VERSION" \
+  --arg security_fixes "${SECURITY_FIXES:-}" \
   --arg nomount_ref "$NOMOUNT_REF" \
   --arg nomount_repo "$NOMOUNT_REPO" \
   --arg nomount_commit "$NOMOUNT_COMMIT" \
@@ -287,6 +288,7 @@ jq -n \
     susfs_ref: $susfs_ref,
     susfs_commit: $susfs_commit,
     susfs_version: $susfs_version,
+    security_fixes: ($security_fixes | split(" ") | map(select(length > 0))),
     nomount_ref: $nomount_ref,
     nomount_repository: $nomount_repo,
     nomount_commit: $nomount_commit,
@@ -349,6 +351,9 @@ cp "${SOC}/out/arch/arm64/boot/Image" "${ASSET_DIR}/${IMAGE_ASSET}"
   fi
   if [[ "$ROOT_FLAVOR" == finasu ]]; then
     echo "| **Manager** | [$FINASU_MANAGER_APK]($FINASU_MANAGER_URL) |"
+  fi
+  if [[ -n "${SECURITY_FIXES:-}" ]]; then
+    echo "| **Security fixes** | ${SECURITY_FIXES// /, } |"
   fi
   if [[ "$(jq -r '.kernel.rcu_lazy // empty' <<< "$performance")" == Enable ]]; then
     echo "| **Lazy RCU** | On |"

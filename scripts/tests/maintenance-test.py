@@ -92,14 +92,15 @@ fi
     with zipfile.ZipFile(root / "before.zip", "w") as package:
         package.writestr("build-info.json", json.dumps(before))
     (root / "build-info-None.json").write_text(json.dumps(dict(
-        before, nomount_ref="v2.4.1", performance={"kernel": {"rcu_lazy": "Enable"}})))
+        before, nomount_ref="v2.4.1", security_fixes=["CVE-2026-98260"], performance={"kernel": {"rcu_lazy": "Enable"}})))
     gh.write_text(gh.read_text().replace(',{"name":"build-info-None.json"}', "").replace('cp before.json "$7/build-info-None.json"',
                                          'test "$5" = "sm8550-test_*.zip"; cp before.zip "$7/old.zip"'))
     notes.write_text("existing notes")
     subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
     text = notes.read_text()
     assert "- NoMount updated from v2.4.0 to v2.4.1: " in text and "- Lazy RCU turned on: " in text
-    assert text.count("\n- ") == 2, text
+    assert "- Security fix CVE-2026-98260 added: " in text
+    assert text.count("\n- ") == 3, text
 
     # Without an older release there is still a changelog.
     gh.write_text("#!/bin/sh\necho '[]'\n")

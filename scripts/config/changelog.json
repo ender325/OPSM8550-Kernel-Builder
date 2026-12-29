@@ -1,5 +1,8 @@
 {
   "FinaSU v2.2.2": "SELinux hiding is safer to turn on and off, plus several module fixes",
   "NoMount v2.4.1": "better hiding of replaced files, faster file lookups and several fixes",
+  "CVE-2026-98260": "a bug in timers let apps become root",
+  "CVE-2026-143204": "a bug in network sockets let apps become root",
+  "CVE-2026-98432": "a memory bug when accepting network connections",
   "Lazy RCU on": "the CPU wakes up less often when idle, which may help standby battery life"
 }

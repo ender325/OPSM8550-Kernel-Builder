@@ -29,6 +29,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${SCRIPT_DIR}/lib/nomount-setup.sh"
 # shellcheck source=lib/zeromount-setup.sh
 . "${SCRIPT_DIR}/lib/zeromount-setup.sh"
+# shellcheck source=lib/security-fixes.sh
+. "${SCRIPT_DIR}/lib/security-fixes.sh"
 # shellcheck source=lib/verify.sh
 . "${SCRIPT_DIR}/lib/verify.sh"
 
@@ -172,6 +174,9 @@ if [[ "$ENABLE_NOMOUNT" == 1 ]]; then
   fi
   verify_nomount_source_integration
 fi
+
+# After SUSFS, so its patch still finds the original lines.
+apply_security_fixes
 
 # Match the ROM kernel's CONFIG_LOCALVERSION_AUTO result without inheriting the
 # intentionally dirty integration worktree. Vendor modules include this release

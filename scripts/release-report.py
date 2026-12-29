@@ -109,6 +109,14 @@ def compare(before, now):
     updated("KPM", "kpm_patch_version")
     updated("Clang", "clang")
 
+    old_fixes, new_fixes = before.get("security_fixes") or [], now.get("security_fixes") or []
+    for fix in new_fixes:
+        if fix not in old_fixes:
+            lines.append(describe(fix, f"Security fix {short(fix)} added"))
+    for fix in old_fixes:
+        if fix not in new_fixes:
+            lines.append(f"- Extra patch for {short(fix)} no longer used")
+
     old_options = (before.get("performance") or {}).get("kernel", {})
     new_options = (now.get("performance") or {}).get("kernel", {})
     for name in sorted(old_options.keys() | new_options.keys()):

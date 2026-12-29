@@ -222,3 +222,11 @@ failure, compare against strict checks with the same source pins and root preset
 > Image's newly generated key, so only use it with ROM modules you trust. It
 > reduces GKI protected-symbol enforcement and does not guarantee
 > compatibility if module CRCs or firmware differ. The default remains strict.
+
+## Extra security fixes
+
+Builds for the OnePlus 12 add a few important fixes that the kernel source may
+not have yet. They are in `scripts/patches/security/sm8650/`, one file for each
+CVE. A fix is skipped when the source already has it, and left out with a warning
+when it does not fit. The fixes that were added are listed in `build-info.json`
+and in the release notes.

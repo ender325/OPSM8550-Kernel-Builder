@@ -34,6 +34,7 @@ suites=(
   "bash:scripts/tests/integrations-compat-test.sh"
   "bash:scripts/tests/anykernel-package-test.sh"
   "bash:scripts/tests/kpm-image-test.sh"
+  "bash:scripts/tests/security-fixes-test.sh"
   "python3:scripts/tests/download-clang-test.py"
   "python3:scripts/tests/anykernel-slot-test.py"
   "python3:scripts/tests/android-version-test.py"
