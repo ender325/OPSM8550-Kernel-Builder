@@ -214,7 +214,7 @@ OnePlus 12 crDroid profile and set **ROM GKI module compatibility** to
 `Use existing ROM system_dlkm modules (experimental)`. This disables
 `CONFIG_MODULE_SIG_PROTECT` for that build while retaining module signature
 parsing and module version checks. The chosen mode is recorded in
-`build-info.json` and in the ZIP filename. To test the known `rfkill.ko`
+`build-info.json` and in the release notes. To test the known `rfkill.ko`
 failure, compare against strict checks with the same source pins and root preset.
 
 > [!CAUTION]

@@ -47,8 +47,7 @@ satisfy a required option, select `Stock` for that field. A successful build
 does not prove that a complete kernel will boot or load the ROM's modules.
 Keep a restorable boot image and test a full artifact before daily use.
 
-The ZIP and Image names include a tuning label and a short digest for custom
-builds. `build-info.json` shows the resolved settings.
+`build-info.json` and the release notes show the resolved settings.
 Use the diagnostics artifact's `out/.config` to check the actual build. ROM
 startup scripts and boot arguments can override kernel defaults. For example,
 [SM8550 LineageOS 23.2](https://github.com/LineageOS/android_kernel_oneplus_sm8550/blob/lineage-23.2/kernel/rcu/Kconfig)

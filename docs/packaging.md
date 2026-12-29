@@ -98,7 +98,11 @@ Each full build produces `release-assets/` containing:
 - `SHA256SUMS`
 - generated `release-notes.md`
 
-GitHub Actions uploads these release-ready files as one flat package artifact.
+The ZIP is named after the profile, root setup, build date and ROM release, for
+example `sm8650-oneplus12-crdroid_FinaSU-with-susfs-nomount_20261229_crDroid-12.14-20261120-waffle.zip`.
+
+GitHub Actions uploads these files as one flat package artifact. A GitHub Release
+only gets the ZIP.
 Build logs and configuration are kept in a separate diagnostics artifact,
 along with `kpm-source-proof.txt` and `kpm-proof.txt` when KPM is selected (and
 equivalent SUSFS/NoMount proofs for those presets).

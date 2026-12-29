@@ -124,10 +124,11 @@ esac''')
 
     assert "release create" in publish("create")
     trace = publish("retry")
-    assert trace.count("release upload") == 5 and "release delete-asset kernel-build-123 old.zip" in trace
+    assert trace.count("release upload") == 2 and "release delete-asset kernel-build-123 old.zip" in trace
     assert "kernel-build-123 kernel.zip" not in trace and trace.rfind("release edit") > trace.rfind("release upload")
     parallel_trace = publish("create", jobs="4")
-    assert parallel_trace.count("release upload") == 4 and "release edit" in parallel_trace
+    assert parallel_trace.count("release upload") == 1 and "release edit" in parallel_trace
+    assert "kernel.zip --clobber" in parallel_trace, "only the ZIP is published"
     trace = publish("fail", False)
     assert trace.count("release upload") == 3 and "release edit" not in trace
     assert "release upload" not in publish("published")

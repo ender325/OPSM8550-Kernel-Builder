@@ -58,7 +58,8 @@ fi
 
 shopt -s nullglob
 declare -A staged_assets=()
-assets=("$asset_dir"/*.zip "$asset_dir"/Image-* "$asset_dir"/build-info-*.json "$asset_dir"/SHA256SUMS-*)
+# Only the ZIPs are published. Each one has its own build-info.json inside.
+assets=("$asset_dir"/*.zip)
 (( ${#assets[@]} > 0 )) || {
   echo "::error::No staged release assets found in $asset_dir."
   exit 1

@@ -7,8 +7,8 @@ Snapdragon 8 Gen 2) and OnePlus 12 (SM8650, Snapdragon 8 Gen 3), with optional
 root integrations (KernelSU-Next, BakaSU, SukiSU, FinaSU and more) and SUSFS /
 NoMount / ZeroMount add-ons. Kernel sources are resolved from upstream
 repositories at build time and pinned to exact commits; each build produces a
-device-checked AnyKernel3 ZIP, a raw `Image`, a provenance manifest and
-checksums.
+device-checked AnyKernel3 ZIP. Releases contain only that ZIP, and the workflow
+artifact also has the raw `Image`, a provenance manifest and checksums.
 
 Based on [AzusaMyo/OPSM8550-Kernel-Builder](https://github.com/AzusaMyo/OPSM8550-Kernel-Builder).
 
@@ -122,12 +122,12 @@ modules. Details: [docs/packaging.md](docs/packaging.md).
 
 ## Before flashing
 
-1. **Check the build.** Unzip the `kernel-package-*` artifact and check that
-   `build-info.json` lists the right device, device IDs, Android version,
+1. **Check the build.** Open the release ZIP or the `kernel-package-*` artifact
+   and check that `build-info.json` lists the right device, device IDs, Android version,
    source branch, commits and compiler.
-2. **Verify checksums.** In the extracted folder run
-   `sha256sum --check SHA256SUMS`. For Release downloads, use the
-   `SHA256SUMS-*` file of the same variant.
+2. **Verify checksums.** For an artifact, run `sha256sum --check SHA256SUMS` in
+   the extracted folder. For a release, compare the ZIP with the SHA-256 that
+   GitHub shows next to it.
 3. **Keep a way back.** Keep a restorable stock `boot` image for your current
    ROM version.
 4. **Flash the ZIP** with a recovery or a kernel flasher. The installer only

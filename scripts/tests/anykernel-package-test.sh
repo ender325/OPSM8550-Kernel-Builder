@@ -261,7 +261,7 @@ chmod +x \
   "$sukisu_busybox_fixture"
 
 package_timestamp=20260101_000000
-kpm_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/test-profile_SukiSU-Ultra-with-susfs-nomount-KPM_111111111111_${package_timestamp}.zip"
+kpm_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/test-profile_SukiSU-Ultra-with-susfs-nomount-KPM_${package_timestamp%%_*}.zip"
 for busybox_source in sukisu magisk; do
   if [[ "$busybox_source" == magisk ]]; then
     rm "$sukisu_busybox_fixture"
@@ -407,8 +407,9 @@ jq -e '.rom_release == "crDroid-13.2-20261222-waffle"' "$ANYKERNEL_PACKAGE_FIXTU
   || fail "Missing ROM release in build metadata"
 grep -Fq '| **ROM** | crDroid-13.2-20261222-waffle |' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/release-notes.md" \
   || fail "Missing ROM release in release notes"
-tuning_tag="$(jq -er '.performance.tag | select(startswith("Balanced-"))' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/build-info.json")"
-op12_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/sm8650-oneplus12-crdroid_KernelSU-Next-with-susfs_111111111111_20260101_000002_crDroid-13.2-20261222-waffle_rom-gki-compat_${tuning_tag}.zip"
+jq -e '.performance.tag | startswith("Balanced-")' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/build-info.json" >/dev/null \
+  || fail "Missing tuning tag in build metadata"
+op12_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/sm8650-oneplus12-crdroid_KernelSU-Next-with-susfs_20260101_crDroid-13.2-20261222-waffle.zip"
 test -s "$op12_zip" \
   || fail "OnePlus 12 package with cached AnyKernel3 checkout was not produced"
 op12_unpack="$FIXTURE_DIR/unpack-op12"
@@ -498,7 +499,7 @@ for finasu_package_target in single17 batch16 batch17; do
        .finasu_hook_backend == $backend and .root_solution == $type and .nomount_ref == $nomount_ref and
        .supported_android_versions == $android and .android_batch_build == $batch' \
       build-info.json >/dev/null || fail 'FinaSU package has incorrect release provenance'
-    zip_file="test-profile_${finasu_package_type}_111111111111_20260101_000003${package_suffix}.zip"
+    zip_file="test-profile_${finasu_package_type}_20260101${package_suffix}.zip"
     unzip -p "$zip_file" build-info.json | cmp - build-info.json || fail 'FinaSU ZIP provenance differs from external build-info'
     grep -Fq "$FINASU_MANAGER_URL" release-notes.md || fail 'FinaSU release notes omit the paired manager'
     grep -Fxq "supported.versions=$package_android" < <(unzip -p "$zip_file" anykernel.sh) || fail 'Android ZIP version gate'
