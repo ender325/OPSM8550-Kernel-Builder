@@ -8,6 +8,7 @@ import runpy
 import shutil
 import subprocess
 import tempfile
+import zipfile
 
 scripts = Path(__file__).resolve().parents[1]
 candidates = runpy.run_path(str(scripts / "cache-maintenance.py"))["candidates"]
@@ -68,7 +69,7 @@ with tempfile.TemporaryDirectory() as temp:
     gh.write_text("""#!/bin/sh
 set -eu
 if [ "$1" = api ]; then
-  echo '[{"draft":false,"tag_name":"kernel-build-23","assets":[{"name":"sm8550-test_None.zip"}]}]'
+  echo '[{"draft":false,"tag_name":"kernel-build-23","assets":[{"name":"sm8550-test_None.zip"},{"name":"build-info-None.json"}]}]'
 else
   test "$3" = kernel-build-23
   cp before.json "$7/build-info-None.json"
@@ -80,8 +81,31 @@ fi
     notes.write_text("existing notes")
     subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
     assert notes.read_text().startswith("existing notes")
-    assert f"Kernel `{old[:12]}` → `{new[:12]}`" in notes.read_text()
-    assert "kernel-build-23" in notes.read_text()
+    text = notes.read_text()
+    assert f"- Kernel source updated from `{old[:12]}` to `{new[:12]}`\n" in text
+    assert "Clang" not in text and "modules" not in text, "unchanged parts must be left out"
+    assert "compare/kernel-build-23...kernel-build-100" in text
+
+    # The changelog must also work when build-info was removed from the old release.
+    before = dict(base, root_solution="FinaSU-with-susfs-nomount", manager_reference_release="v2.2.2",
+                  susfs_version="2.4.0", nomount_ref="v2.4.0", performance={"kernel": {}})
+    with zipfile.ZipFile(root / "before.zip", "w") as package:
+        package.writestr("build-info.json", json.dumps(before))
+    (root / "build-info-None.json").write_text(json.dumps(dict(
+        before, nomount_ref="v2.4.1", performance={"kernel": {"rcu_lazy": "Enable"}})))
+    gh.write_text(gh.read_text().replace(',{"name":"build-info-None.json"}', "").replace('cp before.json "$7/build-info-None.json"',
+                                         'test "$5" = "sm8550-test_*.zip"; cp before.zip "$7/old.zip"'))
+    notes.write_text("existing notes")
+    subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
+    text = notes.read_text()
+    assert "- NoMount updated from v2.4.0 to v2.4.1: " in text and "- Lazy RCU turned on: " in text
+    assert text.count("\n- ") == 2, text
+
+    # Without an older release there is still a changelog.
+    gh.write_text("#!/bin/sh\necho '[]'\n")
+    notes.write_text("existing notes")
+    subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
+    assert "- No earlier release of this setup" in notes.read_text()
 
     # Run the local entry point against fixture Git remotes, without compiling.
     local = repo / "scripts"

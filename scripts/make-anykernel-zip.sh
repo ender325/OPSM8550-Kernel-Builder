@@ -356,10 +356,14 @@ cp "${SOC}/out/arch/arm64/boot/Image" "${ASSET_DIR}/${IMAGE_ASSET}"
   if [[ "$ROOT_FLAVOR" == finasu ]]; then
     echo "| **Manager** | [$FINASU_MANAGER_APK]($FINASU_MANAGER_URL) |"
   fi
-  echo
-  if [[ -n "$(jq -r '.tag // empty' <<< "$performance")" ]]; then
-    python3 "$SCRIPT_DIR/kernel_tuning.py" summary
+  if [[ "$(jq -r '.kernel.rcu_lazy // empty' <<< "$performance")" == Enable ]]; then
+    echo "| **Lazy RCU** | On |"
   fi
+  tuning="$(jq -r '[(.kernel, .runtime) // {} | to_entries[] | select(.key != "rcu_lazy") | "\(.key)=\(.value)"] | join(", ")' <<< "$performance")"
+  if [[ -n "$tuning" ]]; then
+    echo "| **Tuning** | $tuning |"
+  fi
+  echo
   echo "**Before flashing**"
   echo
   echo "- Only flash this on the device and ROM version above, and keep a backup of your current boot image."

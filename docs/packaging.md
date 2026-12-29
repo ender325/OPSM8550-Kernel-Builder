@@ -130,7 +130,11 @@ Before publication, staging:
 ## Release notes
 
 Release notes list the device, ROM, root setup, paired Manager and what to know
-before flashing, followed by the changes since the last matching build. The
-lookup searches up to three releases of this profile among the 30 most recent
-releases, and the section is left out when nothing matches. Commits, hashes and
-tool versions are in the attached `build-info` file.
+before flashing. A changelog follows, with only what changed since the last
+matching build. The lookup searches up to three releases of this profile among
+the 30 most recent ones. It reads the `build-info` file of the old release, or
+the copy inside its ZIP when that file was removed.
+
+Short descriptions for the changelog are in
+[`scripts/config/changelog.json`](../scripts/config/changelog.json). Add a line
+there when a pinned version changes, for example `"NoMount v2.4.1": "several fixes"`.
