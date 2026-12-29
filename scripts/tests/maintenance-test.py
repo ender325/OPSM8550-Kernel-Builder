@@ -84,7 +84,7 @@ fi
     text = notes.read_text()
     assert f"- Kernel source updated from `{old[:12]}` to `{new[:12]}`\n" in text
     assert "Clang" not in text and "modules" not in text, "unchanged parts must be left out"
-    assert "compare/kernel-build-23...kernel-build-100" in text
+    assert "Full Changelog" not in text
 
     # The changelog must also work when build-info was removed from the old release.
     before = dict(base, root_solution="FinaSU-with-susfs-nomount", manager_reference_release="v2.2.2",

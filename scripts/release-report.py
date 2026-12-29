@@ -67,7 +67,7 @@ def previous_builds(current):
                 for item in download_manifests(release, prefix, Path(tmp)):
                     key = identity(item)
                     if key in wanted:
-                        previous.setdefault(key, (tag, item))
+                        previous.setdefault(key, item)
             count += 1
             if count == 3 or wanted == previous.keys():
                 break
@@ -125,20 +125,15 @@ def compare(before, now):
 
 def render(current, previous):
     lines = ["## Changelog", ""]
-    tags = set()
     for item in current:
         if len(current) > 1:
             lines += [f"### {short(item['root_solution'])} on {short(item['branch'])}", ""]
         match = previous.get(identity(item))
         if match:
-            tags.add(match[0])
-            lines += compare(match[1], item)
+            lines += compare(match, item)
         else:
             lines.append("- No earlier release of this setup to compare with")
         lines.append("")
-    if len(tags) == 1:
-        url = f"https://github.com/{os.environ['GH_REPO']}/compare"
-        lines += [f"**Full Changelog**: {url}/{tags.pop()}...kernel-build-{os.environ['GITHUB_RUN_ID']}", ""]
     return "\n".join(lines)
 
 
