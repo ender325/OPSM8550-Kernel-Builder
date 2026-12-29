@@ -323,69 +323,53 @@ zip -T "$ASSET_DIR/${ZIP_NAME}.zip" >/dev/null
 IMAGE_ASSET="Image-${ZIP_NAME}"
 cp "${SOC}/out/arch/arm64/boot/Image" "${ASSET_DIR}/${IMAGE_ASSET}"
 
-SUSFS_NOTE="disabled"
-NOMOUNT_NOTE="disabled"
-ZEROMOUNT_NOTE="disabled"
-if [[ -n "$SUSFS_VERSION" ]]; then
-  SUSFS_NOTE="v${SUSFS_VERSION} (${SUSFS_REF}, ${SUSFS_COMMIT})"
-fi
-if [[ -n "$NOMOUNT_VERSION" ]]; then
-  NOMOUNT_NOTE="v${NOMOUNT_VERSION} (${NOMOUNT_REF}, ${NOMOUNT_COMMIT})"
-fi
-if [[ -n "$ZEROMOUNT_COMMIT" ]]; then
-  ZEROMOUNT_NOTE="${ZEROMOUNT_GKI_TAG} (${ZEROMOUNT_COMMIT}, sha256:${ZEROMOUNT_PATCH_SHA256})"
-fi
-
-cat > "$ASSET_DIR/release-notes.md" <<EOF_NOTES
-## Build profile
-
-$(python3 "$SCRIPT_DIR/kernel_tuning.py" summary)
-
-- Target: ${TARGET_NAME} (${SOC})
-- Device codenames: ${DEVICE_CODENAMES}
-- Accepted device IDs: ${DEVICE_NAMES}
-- Source: ${SOURCE_NAME}${ROM_RELEASE:+ (ROM release: $ROM_RELEASE)}
-- Branch: ${KERNEL_BRANCH}
-- Android target: ${SUPPORTED_ANDROID_VERSIONS:-unknown}
-- Kernel commit: \`${KERNEL_COMMIT}\`
-- Modules branch: ${MODULES_BRANCH}
-- Modules commit: \`${MODULES_COMMIT}\`
-- Clang: ${CLANG_VERSION}
-- Device kernel make flags: ${KERNEL_MAKE_FLAGS:-none}
-- ROM GKI module compatibility: ${ROM_GKI_MODULE_COMPAT}
-- Root solution: ${KSU_TYPE}
-- KernelSU source: ${KSU_REPO:-disabled} (${KSU_REF:-none}, ${KSU_COMMIT:-none})
-- KernelSU UAPI backport: ${KSU_UAPI_VERSION:-none} (patch SHA-256: ${KSU_UAPI_PATCH_SHA256:-none})
-- KPM: ${KPM_ENABLED}
-- KPM Image injection: $([[ "$KPM_ENABLED" == true ]] && echo "$KPM_PATCH_VERSION (verified)" || echo disabled)
-- SUSFS: ${SUSFS_NOTE}
-- NoMount: ${NOMOUNT_NOTE}
-- ZeroMount: ${ZEROMOUNT_NOTE}
-- AnyKernel BusyBox: ${ANYKERNEL_BUSYBOX_ABI} (sha256:${ANYKERNEL_BUSYBOX_SHA256})
-- AnyKernel MagiskBoot: v${MAGISK_TOOLS_VERSION} (sha256:${ANYKERNEL_MAGISKBOOT_SHA256})
-
-The flashable ZIP performs a device-codename check before modifying the boot partition.
-Only flash it on the listed target devices, and keep a known-good stock boot image available.
-This package replaces only the kernel Image; it does not replace the ROM's system_dlkm or vendor_dlkm modules.
-Use it only with a ROM build whose vendor modules match the source, branch, and device flags above.
-When ROM GKI module compatibility is enabled, protected-symbol enforcement is disabled so the ROM's system_dlkm modules may load with this custom Image. Their signatures cannot be authenticated by this Image's newly generated key. This is experimental and reduces GKI module protection.
-See \`build-info.json\` and \`SHA256SUMS\` for provenance and integrity data.
-EOF_NOTES
-
-if [[ "$ROOT_FLAVOR" == finasu ]]; then
-  cat >> "$ASSET_DIR/release-notes.md" <<EOF_FINASU
-
-## FinaSU manager pairing
-
-Install the matching official [$FINASU_MANAGER_APK]($FINASU_MANAGER_URL) for this $FINASU_RELEASE driver.
-Manager APK SHA-256: \`$FINASU_MANAGER_APK_SHA256\`.
-The manager APK contains ksud; updating the kernel alone does not update the installed manager or userspace daemon.
-The selected hook backend ($([[ "$ENABLE_SUSFS" == 1 ]] && echo 'SUSFS Inline' || echo Tracepoint)) and embedded preinit runner are checked during this build.
-EOF_FINASU
-  if [[ "$ENABLE_NOMOUNT" == 1 ]]; then
-    echo "NoMount API v$FINASU_NOMOUNT_API is built into this kernel. Select NoMount in the FinaSU Manager mounting settings to use it. ksud probes the built-in driver without loading another nomount.ko." >> "$ASSET_DIR/release-notes.md"
+# Keep the notes short. All commits and hashes are in build-info.json.
+{
+  echo "## Build profile"
+  echo
+  echo "| | |"
+  echo "|---|---|"
+  echo "| **Device** | $TARGET_NAME ($DEVICE_CODENAMES) |"
+  echo "| **ROM** | ${ROM_RELEASE:-$SOURCE_NAME, branch $KERNEL_BRANCH} |"
+  echo "| **Android** | ${SUPPORTED_ANDROID_VERSIONS:-unknown} |"
+  if [[ -n "$KSU_COMMIT" ]]; then
+    echo "| **Root** | ${KSU_TYPE%%-with*} $KSU_REF (\`${KSU_COMMIT:0:12}\`) |"
+  else
+    echo "| **Root** | No root changes |"
   fi
-fi
+  if [[ -n "$SUSFS_VERSION" ]]; then
+    echo "| **SUSFS** | v$SUSFS_VERSION |"
+  fi
+  if [[ -n "$NOMOUNT_VERSION" ]]; then
+    echo "| **NoMount** | v$NOMOUNT_VERSION |"
+  fi
+  if [[ -n "$ZEROMOUNT_COMMIT" ]]; then
+    echo "| **ZeroMount** | \`${ZEROMOUNT_COMMIT:0:12}\` |"
+  fi
+  if [[ "$KPM_ENABLED" == true ]]; then
+    echo "| **KPM** | $KPM_PATCH_VERSION |"
+  fi
+  if [[ "$ROOT_FLAVOR" == finasu ]]; then
+    echo "| **Manager** | [$FINASU_MANAGER_APK]($FINASU_MANAGER_URL) |"
+  fi
+  echo
+  if [[ -n "$(jq -r '.tag // empty' <<< "$performance")" ]]; then
+    python3 "$SCRIPT_DIR/kernel_tuning.py" summary
+  fi
+  echo "**Before flashing**"
+  echo
+  echo "- Only flash this on the device and ROM version above, and keep a backup of your current boot image."
+  echo "- It replaces only the kernel Image; it does not replace the ROM's system_dlkm or vendor_dlkm modules."
+  if [[ "$ROOT_FLAVOR" == finasu ]]; then
+    echo "- Install the Manager listed above together with this kernel."
+  fi
+  if [[ "$ENABLE_NOMOUNT" == 1 && "$ROOT_FLAVOR" == finasu ]]; then
+    echo "- To use NoMount, select it in the Manager's mounting settings."
+  fi
+  if [[ "$ROM_GKI_MODULE_COMPAT" == 1 ]]; then
+    echo "- This build accepts the ROM's own system modules (needed for Wi-Fi), which reduces kernel module protection."
+  fi
+} > "$ASSET_DIR/release-notes.md"
 
 (
   cd "$ASSET_DIR"

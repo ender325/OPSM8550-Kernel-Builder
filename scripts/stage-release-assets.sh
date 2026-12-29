@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_ROOT="${1:-${GITHUB_WORKSPACE:?}/release-packages}"
 ASSET_DIR="${2:-${GITHUB_WORKSPACE:?}/release-assets}"
 package_list="$(jq -er '.[] | [.variant, .name] | @tsv' <<< "${RELEASE_ARTIFACTS:?}")"
+package_count="$(jq length <<< "$RELEASE_ARTIFACTS")"
 
 mkdir -p "$(dirname "$ASSET_DIR")"
 staging_dir="$(mktemp -d "${ASSET_DIR}.XXXXXX")"
@@ -49,8 +50,10 @@ while IFS=$'\t' read -r variant name; do
   sed "s/  build-info.json$/  build-info-${variant}.json/" \
     "$package_dir/SHA256SUMS" > "$staging_dir/SHA256SUMS-${variant}"
   {
-    echo "## ${variant}"
-    echo
+    if (( package_count > 1 )); then
+      echo "## ${variant}"
+      echo
+    fi
     tail -n +3 "$package_dir/release-notes.md"
     echo
   } >> "$staging_dir/release-notes.md"

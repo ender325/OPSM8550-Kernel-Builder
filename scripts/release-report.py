@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepend a variant comparison and source changes to verified release notes."""
+"""Add the changes since the last matching release to verified release notes."""
 import json
 import os
 from pathlib import Path
@@ -65,31 +65,24 @@ def previous_builds(current):
 
 
 def render(current, previous):
-    lines = ["## Build comparison", "",
-             "| Android | Root | Branch | Clang | Kernel | Modules | GKI checks |",
-             "|---|---|---|---|---|---|---|"]
+    lines = []
     for item in current:
-        cells = [label(item[k]) for k in ("supported_android_versions", "root_solution", "branch",
-                                          "clang", "kernel_commit", "modules_commit")]
-        cells.append("ROM modules" if item["rom_gki_module_compat"] else "Strict")
-        lines.append("| " + " | ".join(cells) + " |")
-    lines.extend(["", "### Changes since matching builds", ""])
-    for item in current:
-        title = f"{label(item['root_solution'])} on {label(item['branch'])}"
         match = previous.get(identity(item))
         if not match:
-            lines.append(f"- {title} has no matching baseline in the releases checked.")
             continue
         tag, before = match
-        changes = [f"{field} {label(before.get(k))} → {label(item.get(k))}" for k, field in FIELDS.items()
+        changes = [f"- {field} {label(before.get(k))} → {label(item.get(k))}" for k, field in FIELDS.items()
                    if (item.get(k) or "") != (before.get(k) or "")]
-        detail = ", ".join(changes) if changes else "No tracked input changes"
-        lines.append(f"- {title} compared with `{tag}` — {detail}.")
-    return "\n".join(lines) + "\n\n"
+        title = f"### Changes since `{tag}`"
+        if len(current) > 1:
+            title += f" for {label(item['root_solution'])} on {label(item['branch'])}"
+        lines += [title, "", *(changes or ["- No source changes"]), ""]
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     current = list(load_manifests(folder))
     notes = folder / "release-notes.md"
-    notes.write_text(render(current, previous_builds(current)) + notes.read_text())
+    text = notes.read_text().rstrip() + "\n\n" + render(current, previous_builds(current))
+    notes.write_text(text + "Full build details are in the `build-info` file below.\n")

@@ -79,7 +79,7 @@ fi
     notes = root / "release-notes.md"
     notes.write_text("existing notes")
     subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
-    assert notes.read_text().endswith("existing notes")
+    assert notes.read_text().startswith("existing notes")
     assert f"Kernel `{old[:12]}` → `{new[:12]}`" in notes.read_text()
     assert "kernel-build-23" in notes.read_text()
 

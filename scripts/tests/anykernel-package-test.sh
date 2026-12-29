@@ -405,7 +405,7 @@ done
 )
 jq -e '.rom_release == "crDroid-13.2-20261222-waffle"' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/build-info.json" >/dev/null \
   || fail "Missing ROM release in build metadata"
-grep -Fq 'ROM release: crDroid-13.2-20261222-waffle' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/release-notes.md" \
+grep -Fq '| **ROM** | crDroid-13.2-20261222-waffle |' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/release-notes.md" \
   || fail "Missing ROM release in release notes"
 tuning_tag="$(jq -er '.performance.tag | select(startswith("Balanced-"))' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/build-info.json")"
 op12_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/sm8650-oneplus12-crdroid_KernelSU-Next-with-susfs_111111111111_20260101_000002_crDroid-13.2-20261222-waffle_rom-gki-compat_${tuning_tag}.zip"

@@ -129,7 +129,8 @@ Before publication, staging:
 
 ## Release notes
 
-Release notes include a configuration table and input changes since the last
-matching variant. The lookup searches up to three releases of this profile
-among the 30 most recent releases. Missing history leaves the configuration
-table and per-variant details intact.
+Release notes list the device, ROM, root setup, paired Manager and what to know
+before flashing, followed by the changes since the last matching build. The
+lookup searches up to three releases of this profile among the 30 most recent
+releases, and the section is left out when nothing matches. Commits, hashes and
+tool versions are in the attached `build-info` file.

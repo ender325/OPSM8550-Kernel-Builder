@@ -6,6 +6,7 @@ set -euo pipefail
 : "${GITHUB_RUN_ID:?}"
 : "${GITHUB_SHA:?}"
 : "${RELEASE_NAME:?}"
+RELEASE_NAME="${RELEASE_NAME// (experimental)/}"
 
 asset_dir="${1:-${GITHUB_WORKSPACE:?}/release-assets}"
 notes_file="$asset_dir/release-notes.md"
