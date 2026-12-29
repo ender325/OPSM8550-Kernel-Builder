@@ -155,6 +155,7 @@ build, verification and packaging pipeline, plus:
 | Clang override | Pick a specific AOSP Clang. A mismatch with the recommendation emits a warning. Keep **Recommended** otherwise. |
 | `source_commits` | Select one explicit branch. Enter a [listed crDroid release ID](scripts/config/rom-releases.json) such as `crDroid-12.13-20261029-waffle`, or two full lowercase SHAs separated by a space (kernel first) for any profile. Leave blank for branch tips. [Matching a ROM](docs/devices.md#reproducing-a-source-pair) |
 | ROM GKI module compatibility | OnePlus 12 crDroid only. Experimental workaround for the `rfkill.ko` / Wi-Fi issue; weakens module protection. |
+| Lazy RCU | Experimental, off by default. Batches background kernel work to save standby battery. Needs `rcu_nocbs` on the phone's [boot command line](docs/tuning.md#build-settings). |
 
 See [docs/devices.md](docs/devices.md) for branch rules, source pinning and the
 GKI compatibility mode.

@@ -2,8 +2,9 @@
 
 [← Back to README](../README.md)
 
-These presets are only available in local builds. The GitHub workflows always
-build with **Stock** settings. Measure the results on your device before
+These presets are only available in local builds. The GitHub workflows build
+with **Stock** settings, plus an optional **Lazy RCU** checkbox in the Advanced
+workflow. Measure the results on your device before
 choosing a daily build.
 
 ## Pick a starting point

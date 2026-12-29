@@ -26,7 +26,7 @@ advanced_menu = advanced.split("  workflow_dispatch:\n", 1)[1].split("\npermissi
 
 for key, values in choices.items():
     assert f"      {key}:\n" not in dispatch
-    assert f"      {key}:\n" not in advanced_menu
+    assert (f"      {key}:\n" in advanced_menu) == (key == "rcu_lazy")
     assert f"      {key}:\n        type: string\n        default: {values[0]}\n" in call
     assert "INPUT_" + key.upper() + ": ${{ inputs." + key + " || '" + values[0] + "' }}" in main
     for value in values:
@@ -36,6 +36,8 @@ for key, values in choices.items():
         raise AssertionError(f"accepted invalid {key}")
     except ValueError:
         pass
+
+assert "rcu_lazy: ${{ inputs.rcu_lazy && 'Enable' || 'Preset' }}" in advanced
 
 stock = resolve({})
 assert stock == dict(profile="Stock", tag="", kernel={}, runtime={})
