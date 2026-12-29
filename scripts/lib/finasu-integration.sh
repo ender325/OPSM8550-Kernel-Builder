@@ -16,14 +16,12 @@ apply_finasu_compat() {
     echo "::error::FinaSU compatibility patch requires $FINASU_RELEASE ($FINASU_COMMIT)."
     return 1
   fi
-  for patch_file in finasu-netisolate-stack.patch finasu-pathhide-link.patch; do
-    patch_file="${_FINASU_INTEGRATION_LIB_DIR}/../patches/$patch_file"
-    if ! git -C "$KSU_REPO_DIR" apply --reverse --check "$patch_file" 2>/dev/null; then
-      git -C "$KSU_REPO_DIR" apply --check "$patch_file" || return 1
-      git -C "$KSU_REPO_DIR" apply "$patch_file" || return 1
-    fi
-  done
-  echo '[+] FinaSU patches applied.'
+  patch_file="${_FINASU_INTEGRATION_LIB_DIR}/../patches/finasu-netisolate-stack.patch"
+  if ! git -C "$KSU_REPO_DIR" apply --reverse --check "$patch_file" 2>/dev/null; then
+    git -C "$KSU_REPO_DIR" apply --check "$patch_file" || return 1
+    git -C "$KSU_REPO_DIR" apply "$patch_file" || return 1
+  fi
+  echo '[+] FinaSU patch applied.'
 }
 
 verify_finasu_susfs_inputs() {
