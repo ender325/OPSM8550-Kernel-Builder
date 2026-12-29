@@ -1,0 +1,29 @@
+Async I/O: wait until the last request is really done
+
+A closing app could return too early, and the kernel then wrote to its old stack.
+
+Upstream: ac4b449b39e605123c12ea10042cafc9b6f39603 (Christian Brauner)
+Linux 6.1.194: 6ef8f8029976038ab295e76dd1d672d2fdb833b4
+
+diff --git a/fs/aio.c b/fs/aio.c
+index 535757e11f67..922555b3c4c2 100644
+--- a/fs/aio.c
++++ b/fs/aio.c
+@@ -919,7 +919,7 @@ void exit_aio(struct mm_struct *mm)
+ 	if (!table)
+ 		return;
+ 
+-	atomic_set(&wait.count, table->nr);
++	atomic_set(&wait.count, table->nr + 1);
+ 	init_completion(&wait.comp);
+ 
+ 	skipped = 0;
+@@ -943,7 +943,7 @@ void exit_aio(struct mm_struct *mm)
+ 		kill_ioctx(mm, ctx, &wait);
+ 	}
+ 
+-	if (!atomic_sub_and_test(skipped, &wait.count)) {
++	if (!atomic_sub_and_test(skipped + 1, &wait.count)) {
+ 		/* Wait until all IO for the context are done. */
+ 		wait_for_completion(&wait.comp);
+ 	}

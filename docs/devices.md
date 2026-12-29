@@ -227,6 +227,6 @@ failure, compare against strict checks with the same source pins and root preset
 
 Builds for the OnePlus 12 add a few important fixes that the kernel source may
 not have yet. They are in `scripts/patches/security/sm8650/`, one file for each
-CVE. A fix is skipped when the source already has it, and left out with a warning
+fix. A fix is skipped when the source already has it, and left out with a warning
 when it does not fit. The fixes that were added are listed in `build-info.json`
 and in the release notes.

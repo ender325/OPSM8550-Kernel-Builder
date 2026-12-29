@@ -4,5 +4,9 @@
   "CVE-2026-98260": "a bug in timers let apps become root",
   "CVE-2026-143204": "a bug in network sockets let apps become root",
   "CVE-2026-98432": "a memory bug when accepting network connections",
+  "UDP-timestamp": "a UDP socket could be used after it was freed",
+  "TCP-fast-open": "a packet could be used after it was freed",
+  "pipe-fasync": "a pipe reader could be used after it was freed",
+  "aio-exit": "a closing app could make the kernel write to old memory",
   "Lazy RCU on": "the CPU wakes up less often when idle, which may help standby battery life"
 }

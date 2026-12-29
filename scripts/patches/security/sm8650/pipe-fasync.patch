@@ -1,0 +1,25 @@
+Pipes: keep the existing reader when adding a writer fails
+
+When memory was low, a failed request could remove a reader that was still used.
+
+Upstream: 40bb03d3ea6f6a915218508819ecc4d7a7fa260d (Kyle Zeng)
+Linux 6.1.191: 22c7f57b0c0b0b8e19cfb41a1bd85f55715ad386
+
+diff --git a/fs/pipe.c b/fs/pipe.c
+index aa8e6ffe1cb5..2c49e74afeca 100644
+--- a/fs/pipe.c
++++ b/fs/pipe.c
+@@ -750,9 +750,11 @@ pipe_fasync(int fd, struct file *filp, int on)
+ 	if (filp->f_mode & FMODE_READ)
+ 		retval = fasync_helper(fd, filp, on, &pipe->fasync_readers);
+ 	if ((filp->f_mode & FMODE_WRITE) && retval >= 0) {
++		int read_ret = retval;
++
+ 		retval = fasync_helper(fd, filp, on, &pipe->fasync_writers);
+-		if (retval < 0 && (filp->f_mode & FMODE_READ))
+-			/* this can happen only if on == T */
++		/* Undo only a reader entry added by this call. */
++		if (retval < 0 && read_ret > 0)
+ 			fasync_helper(-1, filp, 0, &pipe->fasync_readers);
+ 	}
+ 	__pipe_unlock(pipe);
