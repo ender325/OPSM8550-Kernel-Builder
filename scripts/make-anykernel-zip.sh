@@ -341,7 +341,11 @@ cp "${SOC}/out/arch/arm64/boot/Image" "${ASSET_DIR}/${IMAGE_ASSET}"
     echo "| **SUSFS** | v$SUSFS_VERSION |"
   fi
   if [[ -n "$NOMOUNT_VERSION" ]]; then
-    echo "| **NoMount** | v$NOMOUNT_VERSION |"
+    if [[ "$ROOT_FLAVOR" == finasu ]]; then
+      echo "| **NoMount** | $NOMOUNT_REF |"
+    else
+      echo "| **NoMount** | v$NOMOUNT_VERSION |"
+    fi
   fi
   if [[ -n "$ZEROMOUNT_COMMIT" ]]; then
     echo "| **ZeroMount** | \`${ZEROMOUNT_COMMIT:0:12}\` |"

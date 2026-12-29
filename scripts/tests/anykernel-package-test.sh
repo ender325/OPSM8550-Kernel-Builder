@@ -458,7 +458,7 @@ for finasu_package_target in single17 batch16 batch17; do
   finasu_backend=tracepoint
   finasu_nomount_ref=''
   [[ "$finasu_package_type" != *susfs* ]] || finasu_backend=susfs-inline
-  [[ "$finasu_package_type" != *nomount* ]] || finasu_nomount_ref="$FINASU_RELEASE:userspace/nomount"
+  [[ "$finasu_package_type" != *nomount* ]] || finasu_nomount_ref="$FINASU_NOMOUNT_REF"
   (
     cd "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work"
     SOC=sm8550 \
@@ -478,7 +478,7 @@ for finasu_package_target in single17 batch16 batch17; do
     KSU_REPO=https://github.com/LyraVoid/FinaSU.git \
     KSU_REF="$FINASU_RELEASE" \
     KSU_COMMIT="$FINASU_COMMIT" \
-    NOMOUNT_REPO=https://github.com/LyraVoid/FinaSU.git \
+    NOMOUNT_REPO=https://github.com/maxsteeel/nomount.git \
     NOMOUNT_REF="$finasu_nomount_ref" \
     BUILD_TIMESTAMP=20260101_000003 \
     GITHUB_WORKSPACE="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work" \

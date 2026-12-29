@@ -108,11 +108,12 @@ command, so these presets keep the earlier snapshots listed below.
 | `gki-android14-5.15` | `10751e3c83f6e63f886cd2af937fd0a34463824b` |
 | `gki-android14-6.1` | `69b8e734920b8f9ed885ab8d112969719698e242` |
 
-**NoMount.** The NoMount presets build FinaSU v2.2.2's vendored NoMount v2.4.0
-driver (API **24**) into the kernel with `CONFIG_NOMOUNT=y` and `CONFIG_KEYS=y`.
-The four source files are checked against their recorded SHA-256 values. This
-keeps the kernel's rule format aligned with the paired Manager/ksud; it does
-not follow NoMount `master`. Select **NoMount** in FinaSU Manager's mounting
+**NoMount.** The NoMount presets build the official
+[NoMount v2.4.1](https://github.com/maxsteeel/nomount/releases/tag/v2.4.1)
+driver into the kernel with `CONFIG_NOMOUNT=y` and `CONFIG_KEYS=y`. FinaSU
+v2.2.2 bundles v2.4.0, so the builder replaces it with the pinned v2.4.1 commit.
+Both use API **24**, which the paired Manager/ksud expects. The build stops if
+that number changes. Select **NoMount** in FinaSU Manager's mounting
 settings to use it. ksud detects the built-in key API and does not load another
 `nomount.ko`; the default automatic mount mode does not activate NoMount.
 `build-info.json` records the hook backend and NoMount source repository/ref.
@@ -191,7 +192,7 @@ package names and provenance use `BakaSU`.
 `master`, enables `CONFIG_NOMOUNT=y`, and checks both source wiring and kernel
 object signatures. NoMount hooks VFS operations and is marked experimental by
 its upstream project, so it remains an explicit opt-in instead of changing
-existing build presets. FinaSU uses its own vendored NoMount revision (see
+existing build presets. FinaSU uses a pinned NoMount release (see
 [FinaSU](#finasu)).
 
 **ZeroMount.** The three ZeroMount presets fetch the version-matched VFS patch

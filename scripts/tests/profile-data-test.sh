@@ -572,7 +572,7 @@ for finasu_choice in 'FinaSU + SUSFS (experimental)' 'FinaSU + NoMount (experime
       resolve_susfs_settings "$finasu_soc" lineage-23.0
       expected_susfs="$(finasu_susfs_commit "$SUSFS_REF")"
     fi
-    [[ "$finasu_choice" != *NoMount* ]] || expected_nomount="$FINASU_COMMIT"
+    [[ "$finasu_choice" != *NoMount* ]] || expected_nomount="$FINASU_NOMOUNT_COMMIT"
     grep -Fxq "SUSFS_COMMIT=$expected_susfs" "$RESOLVER_FIXTURE_DIR/env" || fail 'FinaSU SUSFS pin'
     grep -Fxq "NOMOUNT_COMMIT=$expected_nomount" "$RESOLVER_FIXTURE_DIR/env" || fail 'FinaSU NoMount pin'
     grep -Fxq "KSU_COMMIT=$FINASU_COMMIT" "$RESOLVER_FIXTURE_DIR/env" || fail 'FinaSU source pin'

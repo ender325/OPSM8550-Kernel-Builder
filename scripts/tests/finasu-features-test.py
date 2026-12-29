@@ -117,9 +117,10 @@ int main(void) {{
         (fs / "Kconfig").write_text('menu "Filesystem"\nendmenu\n')
         (fs / "Makefile").write_text("")
         subprocess.run([
-            "bash", "-c", '. "$1/lib/kernel-helpers.sh"; . "$1/lib/nomount-setup.sh"; '
+            "bash", "-c", '. "$1/lib/git-helpers.sh"; . "$1/lib/kernel-helpers.sh"; . "$1/lib/nomount-setup.sh"; '
             '. "$1/lib/verify.sh"; . "$1/lib/finasu-integration.sh"; '
-            'KSU_REPO_DIR="$2"; NOMOUNT_COMMIT="$FINASU_COMMIT"; NOMOUNT_REF="$FINASU_RELEASE:userspace/nomount"; '
+            'KSU_REPO_DIR="$2"; NOMOUNT_REPO="$NOMOUNT_PIN_REPO"; '
+            'NOMOUNT_COMMIT="$FINASU_NOMOUNT_COMMIT"; NOMOUNT_REF="$FINASU_NOMOUNT_REF"; '
             'GITHUB_ENV="$PWD/env"; install_finasu_nomount; verify_nomount_source_integration; '
             'install_finasu_nomount; verify_nomount_source_integration',
             "finasu-test", str(scripts), str(repo),
@@ -128,19 +129,13 @@ int main(void) {{
         assert (fs / "Makefile").read_text().count('obj-$(CONFIG_NOMOUNT) += nomount/') == 1
         assert "nomount_version=24\n" in (root / "nomount-source-proof.txt").read_text()
 
-    header = repo / "userspace/nomount/kernel/src/nomount.h"
-    original = header.read_bytes()
-    try:
-        header.write_bytes(original + b"\n/* unreviewed source drift */\n")
-        drift = subprocess.run([
-            "bash", "-c", '. "$1/lib/kernel-helpers.sh"; . "$1/lib/nomount-setup.sh"; '
-            '. "$1/lib/finasu-integration.sh"; KSU_REPO_DIR="$2"; '
-            'NOMOUNT_COMMIT="$FINASU_COMMIT"; NOMOUNT_REF="$FINASU_RELEASE:userspace/nomount"; '
-            'GITHUB_ENV="$PWD/env"; install_finasu_nomount',
-            "finasu-test", str(scripts), str(repo),
-        ], cwd=root, capture_output=True)
-        assert drift.returncode != 0, "Unreviewed NoMount source drift was accepted"
-    finally:
-        header.write_bytes(original)
+    wrong_commit = subprocess.run([
+        "bash", "-c", '. "$1/lib/git-helpers.sh"; . "$1/lib/kernel-helpers.sh"; . "$1/lib/nomount-setup.sh"; '
+        '. "$1/lib/finasu-integration.sh"; KSU_REPO_DIR="$2"; NOMOUNT_REPO="$NOMOUNT_PIN_REPO"; '
+        'NOMOUNT_COMMIT="$FINASU_COMMIT"; NOMOUNT_REF="$FINASU_NOMOUNT_REF"; '
+        'GITHUB_ENV="$PWD/env"; install_finasu_nomount',
+        "finasu-test", str(scripts), str(repo),
+    ], cwd=root, capture_output=True)
+    assert wrong_commit.returncode != 0, "Unreviewed NoMount commit was accepted"
 
 print(f"PASS: {ref}: SUSFS command routing, root checks, FD cleanup, NoMount v24 ABI and built-in wiring")

@@ -55,21 +55,26 @@ print('[+] FinaSU SUSFS options and command dispatch match the pinned patch set.
 PY
 }
 
+# Replace FinaSU's bundled NoMount driver with the pinned release.
+# The API number must stay the same, because ksud talks to this driver.
 install_finasu_nomount() {
   local source_dir="$KSU_REPO_DIR/userspace/nomount/kernel/src"
-  [[ "$(git -C "$KSU_REPO_DIR" rev-parse HEAD)" == "$FINASU_COMMIT" && "$NOMOUNT_COMMIT" == "$FINASU_COMMIT" ]] || return 1
-  # These are FinaSU's reviewed v2.4.0 sources, paired with the ksud wire ABI.
-  (
-    cd "$source_dir" || exit 1
-    printf '%s  %s\n' \
-      "${FINASU_NOMOUNT_SHA256[nomount.c]}" nomount.c \
-      "${FINASU_NOMOUNT_SHA256[nomount.h]}" nomount.h \
-      "${FINASU_NOMOUNT_SHA256[Kconfig]}" Kconfig \
-      "${FINASU_NOMOUNT_SHA256[Makefile]}" Makefile | sha256sum --check
-  ) || return 1
+  local file
+  [[ "$(git -C "$KSU_REPO_DIR" rev-parse HEAD)" == "$FINASU_COMMIT" && "$NOMOUNT_COMMIT" == "$FINASU_NOMOUNT_COMMIT" ]] || {
+    echo "::error::FinaSU requires NoMount $FINASU_NOMOUNT_REF ($FINASU_NOMOUNT_COMMIT)."
+    return 1
+  }
+  [[ "$(detect_nomount_version "$source_dir")" == "$FINASU_NOMOUNT_API" ]] || {
+    echo "::error::FinaSU $FINASU_RELEASE does not use NoMount API v$FINASU_NOMOUNT_API."
+    return 1
+  }
+  git_checkout_pinned_commit "$NOMOUNT_REPO" "$NOMOUNT_COMMIT" NoMount "NoMount ($NOMOUNT_REF)" || return 1
+  for file in nomount.c nomount.h Kconfig Makefile; do
+    cp "NoMount/kernel/src/$file" "$source_dir/$file" || return 1
+  done
   wire_nomount_source "$source_dir" "$NOMOUNT_REF" "$NOMOUNT_COMMIT"
   [[ "$NOMOUNT_VERSION" == "$FINASU_NOMOUNT_API" ]] || {
-    echo "::error::FinaSU requires its vendored NoMount API v$FINASU_NOMOUNT_API driver."
+    echo "::error::NoMount $NOMOUNT_REF does not provide API v$FINASU_NOMOUNT_API."
     return 1
   }
 }

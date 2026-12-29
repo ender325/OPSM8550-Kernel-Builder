@@ -108,7 +108,7 @@ equivalent SUSFS/NoMount proofs for those presets).
 The plan resolves each branch's kernel and modules commits once, including any
 requested manual pins. All root variants on that branch use that pair. The
 plan also locks each root revision and the shared NoMount revision across
-Android versions (FinaSU uses its own vendored NoMount revision), as well as
+Android versions (FinaSU uses a pinned NoMount release), as well as
 the SUSFS, ZeroMount and AnyKernel3 revisions and whether KPM must be enabled.
 
 The release job downloads the newest package for every planned variant. When

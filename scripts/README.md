@@ -177,9 +177,9 @@ the pinned driver. It checks Kconfig/command coverage, executes the real SUSFS
 reboot dispatcher (including root restrictions and FD cleanup), and checks the
 NoMount add/list/delete wire layouts against ksud. NoMount source integration
 is exercised in both `fs/` and `common/fs/` layouts with idempotence checks.
-`install_finasu_nomount` verifies the vendored NoMount source digests and reuses the
-shared NoMount Kconfig/Makefile wiring. It avoids a floating driver update that
-could silently break FinaSU's userspace rule protocol.
+`install_finasu_nomount` swaps in the pinned NoMount release, checks its API number
+and reuses the shared NoMount Kconfig/Makefile wiring. It avoids a floating driver
+update that could silently break FinaSU's userspace rule protocol.
 crDroid 13 coverage checks Android 17 branch inference, the pinned
 `clang-r584948` toolchain, automatic/manual resolver output for all three
 crDroid profiles, retained Android 16 selection, and Android 17 ZIP properties.

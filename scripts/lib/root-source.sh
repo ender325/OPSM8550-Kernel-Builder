@@ -77,9 +77,8 @@ nomount_source() {
   fi
 
   if [[ "$ROOT_FLAVOR" == finasu ]]; then
-    NOMOUNT_REPO="$FINASU_PIN_REPO"
-    NOMOUNT_REF="${FINASU_PIN_RELEASE}:userspace/nomount"
-    NOMOUNT_COMMIT="$FINASU_PIN_COMMIT"
+    NOMOUNT_REF="$FINASU_PIN_NOMOUNT_REF"
+    NOMOUNT_COMMIT="$FINASU_PIN_NOMOUNT_COMMIT"
   else
     NOMOUNT_REF="$NOMOUNT_PIN_REF"
   fi

@@ -8,7 +8,6 @@ if [[ -z "${_OPSM_PINS_LOADED:-}" ]]; then
   PINS_JSON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../config/pins.json"
 
   declare -gA FINASU_SUSFS_COMMITS=()
-  declare -gA FINASU_NOMOUNT_SHA256=()
   declare -gA SUSFS_V24_COMMITS=()
   declare -gA SUSFS_SU_SESSION_V23_COMMITS=()
   declare -gA SUSFS_KSUN_ZEROMOUNT_V23_COMMITS=()
@@ -26,7 +25,6 @@ if [[ -z "${_OPSM_PINS_LOADED:-}" ]]; then
       map)
         case "$_k1" in
           FINASU_SUSFS_COMMITS) FINASU_SUSFS_COMMITS["$_k2"]="$_v1" ;;
-          FINASU_NOMOUNT_SHA256) FINASU_NOMOUNT_SHA256["$_k2"]="$_v1" ;;
           SUSFS_V24_COMMITS) SUSFS_V24_COMMITS["$_k2"]="$_v1" ;;
           SUSFS_SU_SESSION_V23_COMMITS) SUSFS_SU_SESSION_V23_COMMITS["$_k2"]="$_v1" ;;
           SUSFS_KSUN_ZEROMOUNT_V23_COMMITS) SUSFS_KSUN_ZEROMOUNT_V23_COMMITS["$_k2"]="$_v1" ;;
@@ -64,6 +62,8 @@ if [[ -z "${_OPSM_PINS_LOADED:-}" ]]; then
     (["scalar", "FINASU_PIN_RELEASE", .finasu.release] | row),
     (["scalar", "FINASU_PIN_COMMIT", .finasu.commit] | row),
     (["scalar", "FINASU_PIN_NOMOUNT_API", .finasu.nomount_api] | row),
+    (["scalar", "FINASU_PIN_NOMOUNT_REF", .finasu.nomount_ref] | row),
+    (["scalar", "FINASU_PIN_NOMOUNT_COMMIT", .finasu.nomount_commit] | row),
     (["scalar", "FINASU_PIN_MANAGER_APK", .finasu.manager_apk] | row),
     (["scalar", "FINASU_PIN_MANAGER_URL", .finasu.manager_url] | row),
     (["scalar", "FINASU_PIN_MANAGER_APK_SHA256", .finasu.manager_apk_sha256] | row),
@@ -75,7 +75,6 @@ if [[ -z "${_OPSM_PINS_LOADED:-}" ]]; then
     (["scalar", "ZEROMOUNT_PIN_REPO", .zeromount.repo] | row),
     (["scalar", "ZEROMOUNT_PIN_COMMIT", .zeromount.commit] | row),
     (.finasu.susfs_commits | to_entries[] | ["map", "FINASU_SUSFS_COMMITS", .key, .value] | row),
-    (.finasu.vendored_nomount_sha256 | to_entries[] | ["map", "FINASU_NOMOUNT_SHA256", .key, .value] | row),
     (.susfs.v24_commits | to_entries[] | ["map", "SUSFS_V24_COMMITS", .key, .value] | row),
     (.susfs.su_session_v23_commits | to_entries[] | ["map", "SUSFS_SU_SESSION_V23_COMMITS", .key, .value] | row),
     (.susfs.ksun_zeromount_v23_commits | to_entries[] | ["map", "SUSFS_KSUN_ZEROMOUNT_V23_COMMITS", .key, .value] | row),
