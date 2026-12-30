@@ -119,8 +119,10 @@ fi
 if [[ "$INPUT_BRANCH_MODE" == "Use the recommended branch automatically" ]]; then
   KERNEL_BRANCH="${REQUIRED_KERNEL_BRANCH:-$RECOMMENDED_KERNEL_BRANCH}"
   if [[ -z "$KERNEL_BRANCH" ]]; then
+    # Let awk read everything. If it exits early, git_ls_remote_retry can be
+    # killed while still writing, and the script stops without a message.
     KERNEL_BRANCH="$(git_ls_remote_retry --symref "$KERNEL_REPO" HEAD \
-      | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2; exit}')"
+      | awk '/^ref:/ && !found {sub("refs/heads/", "", $2); print $2; found = 1}')"
   fi
   if [[ -z "$KERNEL_BRANCH" ]]; then
     echo "::error::Could not detect the default branch from $KERNEL_REPO"
