@@ -76,6 +76,7 @@
       "device_names": "waffle OP5929L1 OP595DL1",
       "kernel_source": "crdroidandroid",
       "source_layout": "community-flat",
+      "tuning": {"rcu_lazy": "Enable"},
       "kernel_make_flags": "CONFIG_OPLUS_DEVICE_DTBS=y CONFIG_WAFFLE_DTB=y"
     },
     {

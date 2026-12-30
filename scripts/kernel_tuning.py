@@ -9,13 +9,19 @@ import sys
 
 SCRIPTS = Path(__file__).resolve().parent
 MENU = json.loads((SCRIPTS / "config/performance.json").read_text())
+PROFILES = json.loads((SCRIPTS / "config/profiles.json").read_text())["profiles"]
 
 
 def resolve(env):
     profile = env.get("INPUT_PERFORMANCE_PROFILE", "Stock")
     if profile not in MENU["profiles"]:
         raise ValueError("unknown performance_profile")
-    defaults = MENU["profiles"][profile]
+    # Start with the settings of the phone and ROM, then add the preset
+    defaults = {}
+    for item in PROFILES:
+        if item["name"] == env.get("INPUT_BUILD_PROFILE"):
+            defaults.update(item.get("tuning", {}))
+    defaults.update(MENU["profiles"][profile])
     plan = {"profile": profile, "kernel": {}, "runtime": {}}
     for group in ("kernel", "runtime"):
         for key, choices in MENU[group].items():

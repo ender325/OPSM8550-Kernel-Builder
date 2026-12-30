@@ -535,7 +535,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELEASE_NAME: ${{ inputs.build_profile }} | ${{ inputs.root_solution }}${{ (inputs.root_addons || 'None') != 'None' && format(' + {0}', inputs.root_addons) || '' }}${{ inputs.kernel_branch == 'Android 16 + 17 (crDroid batch)' && ' | A16 + A17' || (inputs.kernel_branch != 'Auto (recommended)' && format(' | {0}', inputs.kernel_branch) || '') }}${{ inputs.rcu_lazy == 'Enable' && ' | Lazy RCU' || '' }} | r${{ github.run_number }}
+      RELEASE_NAME: ${{ inputs.build_profile }} | ${{ inputs.root_solution }}${{ (inputs.root_addons || 'None') != 'None' && format(' + {0}', inputs.root_addons) || '' }}${{ inputs.kernel_branch == 'Android 16 + 17 (crDroid batch)' && ' | A16 + A17' || (inputs.kernel_branch != 'Auto (recommended)' && format(' | {0}', inputs.kernel_branch) || '') }} | r${{ github.run_number }}
 
     steps:
       - name: Checkout release staging script

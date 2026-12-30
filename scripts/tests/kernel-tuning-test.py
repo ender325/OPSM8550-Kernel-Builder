@@ -11,7 +11,7 @@ import tempfile
 scripts = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(scripts))
-from kernel_tuning import MENU, resolve, configure, runtime_script
+from kernel_tuning import MENU, PROFILES, resolve, configure, runtime_script
 
 workflows = scripts.parent / ".github/workflows"
 main = (workflows / "build.yml").read_text()
@@ -26,7 +26,7 @@ advanced_menu = advanced.split("  workflow_dispatch:\n", 1)[1].split("\npermissi
 
 for key, values in choices.items():
     assert f"      {key}:\n" not in dispatch
-    assert (f"      {key}:\n" in advanced_menu) == (key == "rcu_lazy")
+    assert f"      {key}:\n" not in advanced_menu
     assert f"      {key}:\n        type: string\n        default: {values[0]}\n" in call
     assert "INPUT_" + key.upper() + ": ${{ inputs." + key + " || '" + values[0] + "' }}" in main
     for value in values:
@@ -37,11 +37,18 @@ for key, values in choices.items():
     except ValueError:
         pass
 
-assert "rcu_lazy: ${{ inputs.rcu_lazy && 'Enable' || 'Preset' }}" in advanced
-
 stock = resolve({})
 assert stock == dict(profile="Stock", tag="", kernel={}, runtime={})
 assert not runtime_script(stock)
+
+# Lazy RCU is always on for the OnePlus 12 with crDroid, and can still be changed in local builds
+phone = "SM8650 | OnePlus 12 | crDroid"
+for item in PROFILES:
+    expected = {"rcu_lazy": "Enable"} if item["name"] == phone else {}
+    assert resolve({"INPUT_BUILD_PROFILE": item["name"]})["kernel"] == expected
+assert resolve(dict(INPUT_BUILD_PROFILE=phone, INPUT_RCU_LAZY="Stock")) == stock
+assert resolve(dict(INPUT_BUILD_PROFILE=phone, INPUT_RCU_LAZY="Disable"))["kernel"] == {"rcu_lazy": "Disable"}
+assert resolve(dict(INPUT_BUILD_PROFILE=phone, INPUT_PERFORMANCE_PROFILE="B - Gaming"))["kernel"]["rcu_lazy"] == "Disable"
 plans = [resolve({"INPUT_PERFORMANCE_PROFILE": p}) for p in MENU["profiles"] if p != "Stock"]
 assert len({p["tag"] for p in plans}) == 5
 assert all(p["kernel"]["mglru"] == "Enable" for p in plans)

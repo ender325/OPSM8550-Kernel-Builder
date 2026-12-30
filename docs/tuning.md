@@ -3,9 +3,24 @@
 [← Back to README](../README.md)
 
 These presets are only available in local builds. The GitHub workflows build
-with **Stock** settings, plus an optional **Lazy RCU** checkbox in the Advanced
-workflow. Measure the results on your device before
-choosing a daily build.
+with **Stock** settings, plus [Lazy RCU](#lazy-rcu) on the OnePlus 12 with
+crDroid. Measure the results on your device before choosing a daily build.
+
+## Lazy RCU
+
+Lazy RCU lets the kernel do some background cleanup in batches, so the CPU wakes
+up less often when idle. It is always on in OnePlus 12 crDroid builds. The
+setting is `tuning` in [profiles.json](../scripts/config/profiles.json).
+
+It needs `rcu_nocbs` on the phone's boot command line. Without it, Lazy RCU has
+no effect. To check that it is on, run this in a root shell. The result is `Y`.
+
+```sh
+cat /sys/module/rcutree/parameters/enable_rcu_lazy
+```
+
+To build without it, use a [local build](#local-builds) with
+`INPUT_RCU_LAZY=Disable`.
 
 ## Pick a starting point
 
@@ -15,12 +30,14 @@ selection for your control build.
 
 | performance_profile | MGLRU default | Lazy RCU default | Clang LTO | Manual top-app minimum | Manual swappiness |
 | --- | --- | --- | --- | ---: | ---: |
-| Stock | Upstream | Upstream | Upstream | — | — |
-| A - Daily | On | Upstream | Upstream | 5% | 100 |
+| Stock | Upstream | Upstream* | Upstream | — | — |
+| A - Daily | On | Upstream* | Upstream | 5% | 100 |
 | B - Gaming | On | Off | Upstream | 10% | 80 |
 | C - Battery | On | On | Upstream | — | — |
 | D - Balanced | On | On | Upstream | 3% | 100 |
 | Performance | On | Off | Full | 15% | 80 |
+
+\* On for the OnePlus 12 with crDroid.
 
 Each individual setting overrides just one setting. **Preset** inherits
 the row above. **Stock** leaves that setting to the upstream kernel or ROM.

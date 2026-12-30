@@ -1,6 +1,6 @@
 name: Build OnePlus Kernel (Advanced / Debug)
 run-name: >-
-  [Advanced] ${{ inputs.build_profile }} | ${{ inputs.root_solution }}${{ inputs.root_addons != 'None' && format(' + {0}', inputs.root_addons) || '' }}${{ inputs.kernel_branch != 'Auto (recommended)' && format(' | {0}', inputs.kernel_branch) || '' }}${{ inputs.rcu_lazy && ' | Lazy RCU' || '' }} | ${{ inputs.build_mode }}
+  [Advanced] ${{ inputs.build_profile }} | ${{ inputs.root_solution }}${{ inputs.root_addons != 'None' && format(' + {0}', inputs.root_addons) || '' }}${{ inputs.kernel_branch != 'Auto (recommended)' && format(' | {0}', inputs.kernel_branch) || '' }} | ${{ inputs.build_mode }}
 
 on:
   workflow_dispatch:
@@ -106,11 +106,6 @@ on:
         options:
           - Strict GKI module checks (default)
           - Use existing ROM system_dlkm modules (experimental)
-      rcu_lazy:
-        description: Lazy RCU (experimental); can save standby battery. Needs rcu_nocbs on the phone's boot command line
-        required: false
-        type: boolean
-        default: false
       source_commits:
         description: "Source revision (optional). Select one explicit branch and enter a ROM ID from scripts/config/rom-releases.json or kernel SHA + space + modules SHA"
         required: false
@@ -134,5 +129,4 @@ jobs:
       root_addons: ${{ inputs.root_addons }}
       build_mode: ${{ inputs.build_mode }}
       rom_gki_module_compat: ${{ inputs.rom_gki_module_compat }}
-      rcu_lazy: ${{ inputs.rcu_lazy && 'Enable' || 'Preset' }}
       source_commits: ${{ inputs.source_commits }}
