@@ -52,7 +52,8 @@ def previous_builds(current):
     """Read up to three earlier releases of this profile. Never require a baseline."""
     previous = {}
     wanted = {identity(item) for item in current}
-    prefix = current[0]["profile_id"] + "_"
+    # OP12-crDroid-12.14-FinaSU-r6 -> OP12-crDroid-
+    prefix = "-".join(current[0]["package_name"].split("-")[:2]) + "-"
     try:
         releases = json.loads(subprocess.check_output(
             ["gh", "api", f"repos/{os.environ['GH_REPO']}/releases?per_page=30"], timeout=20))

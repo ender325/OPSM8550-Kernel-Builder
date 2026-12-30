@@ -98,8 +98,16 @@ Each full build produces `release-assets/` containing:
 - `SHA256SUMS`
 - generated `release-notes.md`
 
-The ZIP is named after the profile, root setup, build date and ROM release, for
-example `sm8650-oneplus12-crdroid_FinaSU-with-susfs-nomount_20261229_crDroid-12.14-20261120-waffle.zip`.
+The ZIP is named after the phone, ROM, root and build number, for example
+`OP12-crDroid-12.14-FinaSU-r6.zip`. Without a ROM release ID, the Android
+version is used instead, as in `OP12-crDroid-A16-FinaSU-r6.zip`.
+
+`r` is a published release and `t` is a test build. The number is GitHub's run
+number, so it can skip. Local builds end in `local`. The add-ons, build date and
+full ROM release ID are in `build-info.json`.
+
+The kernel has the same number and the real build date. To see them, run
+`uname -v` on the phone. The result starts with `#6` for r6.
 
 GitHub Actions uploads these files as one flat package artifact. A GitHub Release
 only gets the ZIP.

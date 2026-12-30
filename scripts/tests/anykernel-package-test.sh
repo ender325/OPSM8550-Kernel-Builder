@@ -261,7 +261,7 @@ chmod +x \
   "$sukisu_busybox_fixture"
 
 package_timestamp=20260101_000000
-kpm_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/test-profile_SukiSU-Ultra-with-susfs-nomount-KPM_${package_timestamp%%_*}.zip"
+kpm_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/Testtarget-profile-A16-SukiSU-Ultra-t7.zip"
 for busybox_source in sukisu magisk; do
   if [[ "$busybox_source" == magisk ]]; then
     rm "$sukisu_busybox_fixture"
@@ -289,6 +289,7 @@ for busybox_source in sukisu magisk; do
     SUSFS_COMMIT=4444444444444444444444444444444444444444 \
     SUSFS_VERSION=2.3.0 \
     BUILD_TIMESTAMP="$package_timestamp" \
+    BUILD_LABEL=t7 \
     GITHUB_WORKSPACE="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work" \
     GITHUB_ENV="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-env" \
     GITHUB_OUTPUT="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-output" \
@@ -392,6 +393,7 @@ done
   KSU_TYPE=KernelSU-Next-with-susfs \
   ROM_GKI_MODULE_COMPAT=1 \
   BUILD_TIMESTAMP=20260101_000002 \
+  BUILD_LABEL=r6 \
   GITHUB_WORKSPACE="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work" \
   GITHUB_ENV="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-env" \
   GITHUB_OUTPUT="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-output" \
@@ -409,7 +411,7 @@ grep -Fq '| **ROM** | crDroid-13.2-20261222-waffle |' "$ANYKERNEL_PACKAGE_FIXTUR
   || fail "Missing ROM release in release notes"
 jq -e '.performance.tag | startswith("Balanced-")' "$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/build-info.json" >/dev/null \
   || fail "Missing tuning tag in build metadata"
-op12_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/sm8650-oneplus12-crdroid_KernelSU-Next-with-susfs_20260101_crDroid-13.2-20261222-waffle.zip"
+op12_zip="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/release-assets/OP12-crDroid-13.2-KernelSU-Next-r6.zip"
 test -s "$op12_zip" \
   || fail "OnePlus 12 package with cached AnyKernel3 checkout was not produced"
 op12_unpack="$FIXTURE_DIR/unpack-op12"
@@ -450,11 +452,10 @@ struct.pack_into('<HHIQ', runner, 16, 2, 183, 1, 0x400000)
 PY
 for finasu_package_type in FinaSU FinaSU-with-susfs FinaSU-with-nomount FinaSU-with-susfs-nomount; do
 for finasu_package_target in single17 batch16 batch17; do
-  package_android=17 package_batch=0 package_suffix=''
+  package_android=17 package_batch=0
   if [[ "$finasu_package_target" == batch* ]]; then
     package_android="${finasu_package_target#batch}"
     package_batch=1
-    package_suffix="_A${package_android}"
   fi
   finasu_backend=tracepoint
   finasu_nomount_ref=''
@@ -482,6 +483,7 @@ for finasu_package_target in single17 batch16 batch17; do
     NOMOUNT_REPO=https://github.com/maxsteeel/nomount.git \
     NOMOUNT_REF="$finasu_nomount_ref" \
     BUILD_TIMESTAMP=20260101_000003 \
+    BUILD_LABEL=t8 \
     GITHUB_WORKSPACE="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work" \
     GITHUB_ENV="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-env" \
     GITHUB_OUTPUT="$ANYKERNEL_PACKAGE_FIXTURE_DIR/work/github-output" \
@@ -499,7 +501,7 @@ for finasu_package_target in single17 batch16 batch17; do
        .finasu_hook_backend == $backend and .root_solution == $type and .nomount_ref == $nomount_ref and
        .supported_android_versions == $android and .android_batch_build == $batch' \
       build-info.json >/dev/null || fail 'FinaSU package has incorrect release provenance'
-    zip_file="test-profile_${finasu_package_type}_20260101${package_suffix}.zip"
+    zip_file="Testtarget-profile-A${package_android}-FinaSU-t8.zip"
     unzip -p "$zip_file" build-info.json | cmp - build-info.json || fail 'FinaSU ZIP provenance differs from external build-info'
     grep -Fq "$FINASU_MANAGER_URL" release-notes.md || fail 'FinaSU release notes omit the paired manager'
     grep -Fxq "supported.versions=$package_android" < <(unzip -p "$zip_file" anykernel.sh) || fail 'Android ZIP version gate'

@@ -126,7 +126,7 @@ both jobs.
 - Works with every individual root preset, including FinaSU + SUSFS + NoMount.
 - Combining it with the three-root batch creates six jobs.
 - Package and diagnostics artifacts end in `-A16` or `-A17`; ZIP/Image
-  filenames contain `_A16` or `_A17`; each ZIP accepts only its own Android version.
+  filenames contain `-A16-` or `-A17-`; each ZIP accepts only its own Android version.
 - Release mode publishes every variant under one tag with separate build
   manifests and checksums, even if the two branches point at the same source commit.
 - Other source families are rejected early because their Android branch names differ.
@@ -176,8 +176,8 @@ crDroid profile, branch `16.0` and ID `crDroid-12.13-20261029-waffle`.
 Unknown IDs, mismatched profiles and wrong branches stop planning. There is
 no nearest-date or latest fallback.
 The ZIP checks device and Android version, so check the exact ROM build
-yourself against the ID in the ZIP and Image filenames, the release notes
-or `rom_release` in `build-info.json`.
+yourself against the ID in the release notes or `rom_release` in
+`build-info.json`. The ZIP name only has the ROM version.
 
 Each entry comes from the ROM's `/product/etc/build-manifest.xml`. The
 catalog pins both repositories even if upstream has since rewritten the

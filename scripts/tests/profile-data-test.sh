@@ -134,7 +134,9 @@ assert_eq \
 grep -Fq '"CC=ccache clang"' "$COMPILE_SCRIPT" \
   || fail "compile script is not passing ccache on the make command line"
 grep -Fq 'KBUILD_BUILD_TIMESTAMP=' "$COMPILE_SCRIPT" \
-  || fail "compile script is missing deterministic Kbuild metadata"
+  || fail "compile script is missing the kernel build date"
+grep -Fq 'KBUILD_BUILD_VERSION="${GITHUB_RUN_NUMBER:-1}"' "$COMPILE_SCRIPT" \
+  || fail "compile script is missing the kernel build number"
 if grep -Fq 'CCACHE_PREFIX' "$WORKFLOW_FILE"; then
   fail "workflow must not export ccache's reserved CCACHE_PREFIX variable"
 fi
@@ -315,6 +317,19 @@ for invalid_pair in \
     fail "expand_root_selection accepted invalid combination: $bad_engine + $bad_addon"
   fi
 done
+# shellcheck source=../lib/build-metadata.sh
+. "$SCRIPT_DIR/../lib/build-metadata.sh"
+assert_eq r6 "$(build_label 'Full build and publish release' 6)" "release number"
+assert_eq t6 "$(build_label 'Full build (artifact only)' 6)" "test build number"
+assert_eq local "$(build_label 'Full build (artifact only)' '')" "local build name"
+assert_eq OP12-crDroid-12.14-FinaSU-r6 \
+  "$(package_name 'OnePlus 12' sm8650-oneplus12-crdroid crDroid-12.14-20261120-waffle 16 FinaSU-with-susfs-nomount r6)" "package name"
+assert_eq OP11-LineageOS-A16-NoRoot-t6 \
+  "$(package_name 'OnePlus 11' sm8550-oneplus11-lineage '' 16 None t6)" "package name without a ROM release"
+package_names="$(while read -r profile target; do
+  package_name "$target" "$profile" '' 16 FinaSU t6
+done < <(jq -r '.profiles[] | "\(.profile_id) \(.target_name)"' "$SCRIPT_DIR/../config/profiles.json"))"
+assert_eq "" "$(sort <<< "$package_names" | uniq -d)" "package names must differ between profiles"
 grep -Fq 'ARTIFACT_NAME="kernel-package-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${KSU_TYPE}${ANDROID_VARIANT:+-${ANDROID_VARIANT}}"' "$SCRIPT_DIR/../set-build-metadata.sh" \
   || fail "workflow package artifact names must be unique across the batch matrix"
 grep -Fq 'SukiSU Nova + SUSFS + NoMount + KPM (experimental)' "$UPSTREAM_HEALTH_WORKFLOW" \

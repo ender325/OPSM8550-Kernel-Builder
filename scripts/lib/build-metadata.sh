@@ -13,6 +13,33 @@ android_build_variant() {
   esac
 }
 
+# r6 is published release 6, t6 is a test build. GitHub counts the runs.
+build_label() {
+  local letter=t
+  if [[ "$1" == 'Full build and publish release' ]]; then letter=r; fi
+  if [[ -n "$2" ]]; then echo "$letter$2"; else echo local; fi
+}
+
+# Short package name, for example OP12-crDroid-12.14-FinaSU-r6
+package_name() {
+  local target="$1" profile="$2" rom_release="$3" android="$4" root="$5" label="$6"
+  local device rom version
+  device="${target/#OnePlus /OP}"
+  case "$profile" in
+    *-crdroid) rom=crDroid ;;
+    *-lineage) rom=LineageOS ;;
+    *-lunarisos) rom=LunarisOS ;;
+    *-resurrected-remix) rom=ResurrectedRemix ;;
+    *-official) rom=OnePlusOfficial ;;
+    *) rom="${profile##*-}" ;;
+  esac
+  version="A$android"
+  if [[ -n "$rom_release" ]]; then version="$(cut -d- -f2 <<< "$rom_release")"; fi
+  root="${root%%-with*}"
+  if [[ "$root" == None ]]; then root=NoRoot; fi
+  echo "${device// /}-$rom-$version-$root-$label"
+}
+
 # ccache --print-stats reports machine-readable counters across ccache 4.x.
 summarize_ccache() {
   awk '

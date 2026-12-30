@@ -86,7 +86,10 @@ cd "${SOC}"
 SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$KERNEL_COMMIT")"
 export SOURCE_DATE_EPOCH
 export KBUILD_BUILD_TIMESTAMP
-KBUILD_BUILD_TIMESTAMP="$(date -u -d "@${SOURCE_DATE_EPOCH}" '+%Y-%m-%d %H:%M:%S UTC')"
+# Shown by "uname -v", so every build can be recognized on the phone.
+# Android's Settings app needs the day of the week in front.
+KBUILD_BUILD_TIMESTAMP="$(LC_ALL=C date -u '+%a %b %e %H:%M:%S UTC %Y')"
+export KBUILD_BUILD_VERSION="${GITHUB_RUN_NUMBER:-1}"
 export KBUILD_BUILD_USER=opskernel
 export KBUILD_BUILD_HOST=github-actions
 

@@ -49,7 +49,7 @@ if [[ -z "$SUPPORTED_ANDROID_VERSIONS" || "$SUPPORTED_ANDROID_VERSIONS" != "$pla
   exit 1
 fi
 ANDROID_BATCH_BUILD="${ANDROID_BATCH_BUILD:-0}"
-ANDROID_VARIANT="$(android_build_variant "$ANDROID_BATCH_BUILD" "$SUPPORTED_ANDROID_VERSIONS")"
+android_build_variant "$ANDROID_BATCH_BUILD" "$SUPPORTED_ANDROID_VERSIONS" >/dev/null
 KERNEL_MAKE_FLAGS="${KERNEL_MAKE_FLAGS:-}"
 ROM_GKI_MODULE_COMPAT="${ROM_GKI_MODULE_COMPAT:-0}"
 case "$ROM_GKI_MODULE_COMPAT" in
@@ -83,9 +83,9 @@ MAGISKBOOT_ARM64_SHA256="${MAGISKBOOT_ARM64_SHA256:-$MAGISK_PIN_MAGISKBOOT_ARM64
 MAGISK_BUSYBOX_ARM64_SHA256="${MAGISK_BUSYBOX_ARM64_SHA256:-$MAGISK_PIN_BUSYBOX_ARM64_SHA256}"
 MAGISK_APK_PATH="${MAGISK_APK_PATH:-}"
 
-# The date without the time. Commits and settings are in build-info.json.
-BUILD_DATE="${BUILD_TIMESTAMP%%_*}"
-ZIP_NAME="${PROFILE_ID}_${KSU_TYPE}_${BUILD_DATE}${ANDROID_VARIANT:+_${ANDROID_VARIANT}}${ROM_RELEASE:+_$ROM_RELEASE}"
+# Keep the name short. Commits, settings and dates are in build-info.json.
+BUILD_LABEL="${BUILD_LABEL:-local}"
+ZIP_NAME="$(package_name "$TARGET_NAME" "$PROFILE_ID" "${ROM_RELEASE:-}" "$SUPPORTED_ANDROID_VERSIONS" "$KSU_TYPE" "$BUILD_LABEL")"
 ASSET_DIR="${GITHUB_WORKSPACE:-$(pwd)}/release-assets"
 KPM_ENABLED=false
 FINASU_HOOK_BACKEND=""
@@ -250,6 +250,8 @@ jq -n \
   --arg builder_commit "$GITHUB_SHA" \
   --arg run_url "$RUN_URL" \
   --arg built_at "$BUILD_TIMESTAMP" \
+  --arg build_label "$BUILD_LABEL" \
+  --arg package_name "$ZIP_NAME" \
   '{
     profile_id: $profile_id,
     performance: $performance,
@@ -304,7 +306,9 @@ jq -n \
     anykernel_magiskboot_sha256: $anykernel_magiskboot_sha256,
     builder_commit: $builder_commit,
     workflow_run: $run_url,
-    built_at_utc: $built_at
+    built_at_utc: $built_at,
+    build_label: $build_label,
+    package_name: $package_name
   }' > "$ASSET_DIR/build-info.json"
 
 cp "$ASSET_DIR/build-info.json" "${ANYKERNEL_STAGE}/build-info.json"
@@ -325,6 +329,7 @@ cp "${SOC}/out/arch/arm64/boot/Image" "${ASSET_DIR}/${IMAGE_ASSET}"
   echo
   echo "| | |"
   echo "|---|---|"
+  echo "| **Build** | $BUILD_LABEL |"
   echo "| **Device** | $TARGET_NAME ($DEVICE_CODENAMES) |"
   echo "| **ROM** | ${ROM_RELEASE:-$SOURCE_NAME, branch $KERNEL_BRANCH} |"
   echo "| **Android** | ${SUPPORTED_ANDROID_VERSIONS:-unknown} |"

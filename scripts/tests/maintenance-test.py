@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert patch.count('-      "stable"') == 1
 
     # Exercise comparison against the last matching variant using a local gh stub.
-    base = dict(profile_id="sm8550-test", branch="17.0", root_solution="None", rom_gki_module_compat=False,
+    base = dict(profile_id="sm8550-test", package_name="OP11-crDroid-13.2-NoRoot-r9", branch="17.0", root_solution="None", rom_gki_module_compat=False,
                 supported_android_versions="17", clang="clang-r584948", modules_commit="a"*40, kernel_commit=old)
     (root / "before.json").write_text(json.dumps(base))
     (root / "build-info-None.json").write_text(json.dumps(dict(base, kernel_commit=new)))
@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as temp:
     gh.write_text("""#!/bin/sh
 set -eu
 if [ "$1" = api ]; then
-  echo '[{"draft":false,"tag_name":"kernel-build-23","assets":[{"name":"sm8550-test_None.zip"},{"name":"build-info-None.json"}]}]'
+  echo '[{"draft":false,"tag_name":"kernel-build-23","assets":[{"name":"OP11-crDroid-13.1-NoRoot-r8.zip"},{"name":"build-info-None.json"}]}]'
 else
   test "$3" = kernel-build-23
   cp before.json "$7/build-info-None.json"
@@ -94,7 +94,7 @@ fi
     (root / "build-info-None.json").write_text(json.dumps(dict(
         before, nomount_ref="v2.4.1", security_fixes=["CVE-2026-98260"], performance={"kernel": {"rcu_lazy": "Enable"}})))
     gh.write_text(gh.read_text().replace(',{"name":"build-info-None.json"}', "").replace('cp before.json "$7/build-info-None.json"',
-                                         'test "$5" = "sm8550-test_*.zip"; cp before.zip "$7/old.zip"'))
+                                         'test "$5" = "OP11-crDroid-*.zip"; cp before.zip "$7/old.zip"'))
     notes.write_text("existing notes")
     subprocess.run(["python3", scripts / "release-report.py", root], cwd=root, env=env, check=True)
     text = notes.read_text()
