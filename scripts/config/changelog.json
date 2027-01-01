@@ -1,5 +1,5 @@
 {
-  "FinaSU v2.3.0": "fixed an SELinux policy error after rule updates, and root logs now show the correct time after a reboot",
+  "FinaSU v2.3.1": "safer scanning when the app list changes",
   "NoMount v2.4.1": "better hiding of replaced files, faster file lookups and several fixes",
   "CVE-2026-98260": "a bug in timers let apps become root",
   "CVE-2026-143204": "a bug in network sockets let apps become root",
