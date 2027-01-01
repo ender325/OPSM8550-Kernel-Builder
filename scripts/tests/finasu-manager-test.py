@@ -49,6 +49,10 @@ with tempfile.TemporaryDirectory() as temporary:
     cacheflush = fixture / "arch/arm64/include/asm/cacheflush.h"
     cacheflush.parent.mkdir(parents=True)
     cacheflush.write_text("")
+    # FinaSU checks these names to see which SELinux version the kernel has
+    selinux = fixture / "security/selinux/include/security.h"
+    selinux.parent.mkdir(parents=True)
+    selinux.write_text("struct selinux_state { struct mutex policy_mutex; };\n")
     # Keep Kbuild's version detection outside the real checkout so the test
     # never triggers its automatic git fetch --unshallow side effect.
     (fixture / "Kbuild").write_text((source / "Kbuild").read_text())

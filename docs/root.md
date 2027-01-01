@@ -166,18 +166,18 @@ package names and provenance use `BakaSU`.
   `980cce072b9f62406de0779b30b9632e8e0fcd25` with per-KMI SUSFS v2.4.0
   snapshots that include `sus_path_uid_filter`.
 - KernelSU-Next + SUSFS + ZeroMount uses driver revision
-  `83349468baf83112f7ed327d6f41ed443f443058` and SUSFS v2.3.1 for
+  `83349468baf83112f7ed327d6f41ed443f443058` and SUSFS v2.3.0 for
   compatibility with the pinned ZeroMount patch.
 
 ## SUSFS
 
 - SUSFS branches are selected from the SoC and Android/kernel branch.
-- SUSFS builds require upstream v2.3.1 or newer and explicitly verify the
+- SUSFS builds require upstream v2.3.0 or newer and explicitly verify the
   `SUS_MAP` and `OPEN_REDIRECT` features in the final config.
 - BakaSU, KernelSU-Next, and Nova native SUSFS presets without ZeroMount use
   the December 24, 2026 SUSFS v2.4.0 snapshots. FinaSU uses its own reviewed v2.4.0
   snapshots to match its command dispatcher. ZeroMount presets retain the
-  driver and SUSFS v2.3.1 combinations that match the VFS patches.
+  driver and SUSFS v2.3.0 combinations that match the VFS patches.
 - The crDroid Android 17 `vfs_statx()` compatibility fix preserves its
   `vfs_getattr()` error path when applying the reviewed 5.15 SUSFS hunk.
 - Known vendor include drift and the SukiSU UTS-spoof, KPM resolver,
