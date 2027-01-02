@@ -68,13 +68,13 @@ version and publishes all six builds under that tag.
 
 ## FinaSU
 
-FinaSU is pinned to [`LyraVoid/FinaSU v2.3.1`](https://github.com/LyraVoid/FinaSU/releases/tag/v2.3.1),
-commit `2348cf05ca9460cb7f071621d6f65f17b16510eb`.
+FinaSU is pinned to [`LyraVoid/FinaSU v2.4.0`](https://github.com/LyraVoid/FinaSU/releases/tag/v2.4.0),
+commit `73421b943571d2de7f526622f7126d4a2cf68c41`.
 
 > [!IMPORTANT]
 > Install the matching official
-> [`FinaSU_v2.3.1_33499-release.apk`](https://github.com/LyraVoid/FinaSU/releases/download/v2.3.1/FinaSU_v2.3.1_33499-release.apk)
-> (SHA-256 `10e80f118cec8e85394ecabe79cba3402a13787f1f213632f8eadce76b954686`)
+> [`FinaSU_v2.4.0_33518-release.apk`](https://github.com/LyraVoid/FinaSU/releases/download/v2.4.0/FinaSU_v2.4.0_33518-release.apk)
+> (SHA-256 `791766ba68ec386344ff8da59e3076ce6aa2c85488b8051911f36aea13befc26`)
 > and update the kernel and Manager together. The driver retains UAPI 7
 > and the upstream UID policy and fastbootd ioctl numbers.
 
@@ -86,7 +86,7 @@ blob, and full builds and packaging also check its bytes in the final Image. A
 guarded patch moves netisolate's 2064-byte empty cleanup policy from the kernel
 stack to read-only storage, preserving the cleanup order.
 
-**Manager certificate.** The verified v2.3.1 manager certificate
+**Manager certificate.** The verified v2.4.0 manager certificate
 (`2d89b50a…5d448458`, 716 bytes, unchanged since v1.2.1) is supplied in the
 release signature slot. Both post-build verification and packaging check that
 the final Image contains this certificate hash; `build-info.json` records the
@@ -97,7 +97,7 @@ default certificate can boot but reject FinaSU Manager as not installed.
 **Hook backends and SUSFS.** The base and NoMount-only presets use Tracepoint.
 SUSFS presets use FinaSU's Built-In-only **SUSFS Inline** backend and apply the
 kernel-side SUSFS v2.4.0 patch. FinaSU supplies the driver interface. Each
-pinned snapshot matches FinaSU's Kconfig and command dispatcher. The v2.3.1
+pinned snapshot matches FinaSU's Kconfig and command dispatcher. The v2.4.0
 Manager supports `sus_path_uid_filter`, but the built-in driver lacks that
 command, so these presets keep the earlier snapshots listed below.
 
@@ -111,7 +111,7 @@ command, so these presets keep the earlier snapshots listed below.
 **NoMount.** The NoMount presets build the official
 [NoMount v2.4.1](https://github.com/maxsteeel/nomount/releases/tag/v2.4.1)
 driver into the kernel with `CONFIG_NOMOUNT=y` and `CONFIG_KEYS=y`. FinaSU
-v2.3.1 bundles the same files. The builder still pins NoMount separately, so it
+v2.4.0 bundles the same files. The builder still pins NoMount separately, so it
 can be updated before FinaSU does. The driver uses API **24**, which the paired
 Manager/ksud expects, and the build stops if that number changes. Select **NoMount** in FinaSU Manager's mounting
 settings to use it. ksud detects the built-in key API and does not load another
